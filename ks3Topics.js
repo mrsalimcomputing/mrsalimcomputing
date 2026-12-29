@@ -97,7 +97,7 @@ export const ks3Topics = {
         "logic gates (AND, OR, NOT)",
         "binary addition",
         "binary addition (easy)",
-        "hex to binary",
+        "hex to denary",
         "binary to hex"
     ],
 
