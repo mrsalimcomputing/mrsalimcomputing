@@ -98,7 +98,7 @@ export const ks3Topics = {
         "binary addition",
         "binary addition (easy)",
         "hex to denary",
-        "binary to hex"
+        "denary to hex"
     ],
 
     "Networks": [
