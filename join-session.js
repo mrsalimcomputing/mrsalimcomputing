@@ -82,7 +82,7 @@ function generateNickname() {
     "Scorpion","Spider","Octopus","Squid","Jellyfish",
     "Dolphin","Whale","Seal","Penguin","Flamingo",
     "Peacock","Ostrich","Emu","Parrot","Macaw",
-    "Pelican","Swan","Stork","Vulture","Falconet",
+    "Pelican","Swan","Stork","Vulture","Falcon",
     "Woodpecker","Sword Fish","Lion","Tiger",
     "Jaguar","Snow Leopard"
   ];
