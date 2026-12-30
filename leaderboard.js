@@ -1,773 +1,809 @@
-// =========================
-// IMPORTS
-// =========================
-import { auth, db } from "./firebaseConfig.js";
-import { getCurrentUser } from "./userManager.js";
+// ============================================
+// SESSION-ONLY LEADERBOARD SYSTEM
+// ============================================
+
+import { db } from "./firebaseConfig.js";
 
 import {
   doc,
   getDoc,
   collection,
-  getDocs,
-  query,
-  orderBy,
-  limit
+  getDocs
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+// ============================================
+// SESSION INFORMATION
+// ============================================
+
+const sessionCode = localStorage.getItem("sessionCode");
+const deviceID = localStorage.getItem("deviceID");
+const nickname = localStorage.getItem("nickname");
+
+console.log("SESSION DEBUG:", {
+  sessionCode,
+  deviceID,
+  nickname
+});
 
 
-console.log("SESSION DEBUG — sessionCode:", localStorage.getItem("sessionCode"));
-console.log("SESSION DEBUG — deviceID:", localStorage.getItem("deviceID"));
-console.log("SESSION DEBUG — nickname:", localStorage.getItem("nickname"));
+// ============================================
+// SESSION ACCESS CHECK
+// ============================================
 
+if (!sessionCode || !deviceID) {
+  console.warn("No session information found.");
 
-// =========================
-// URL PARAMETERS
-// =========================
-const params = new URLSearchParams(window.location.search);
-const topic = decodeURIComponent(params.get("topic") || "");
-
-// For title
-const sessionCodeForTitle = localStorage.getItem("sessionCode");
-const currentUserForTitle = getCurrentUser();
-
-const titleEl = document.getElementById("leaderboardTitle");
-if (titleEl) {
-  if (sessionCodeForTitle && (!currentUserForTitle || currentUserForTitle.school?.startsWith("SESSION_"))) {
-    titleEl.innerText = topic
-      ? `${topic} — Session ${sessionCodeForTitle} Leaderboard`
-      : `Session ${sessionCodeForTitle} — Leaderboard`;
-  } else if (currentUserForTitle && currentUserForTitle.school) {
-    titleEl.innerText = topic
-      ? `${topic} — ${currentUserForTitle.school.toUpperCase()} Leaderboard`
-      : `${currentUserForTitle.school.toUpperCase()} — Leaderboard`;
-  } else if (topic) {
-    titleEl.innerText = `${topic} — Leaderboard`;
-  } else {
-    titleEl.innerText = `Leaderboard`;
-  }
+  window.location.replace("login.html");
 }
 
 
-// =========================
-// SAFE TOPIC NAME
-// =========================
-function safeTopicName(topic) {
-  return topic
+// ============================================
+// TOPIC INFORMATION
+// ============================================
+
+const params = new URLSearchParams(window.location.search);
+
+const topic = params.get("topic") || "";
+
+function safeTopicName(value) {
+  return String(value)
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_")
     .replace(/[^a-z0-9_]/g, "");
 }
 
-
-// =========================
-// FIREBASE AUTH GATE
-// =========================
-onAuthStateChanged(auth, (firebaseUser) => {
-  const currentUser = getCurrentUser();
-  const sessionCode = localStorage.getItem("sessionCode");
-
-  // session user: no firebaseUser, but has sessionCode
-  const isSessionUser = !firebaseUser && !!sessionCode;
-
-  if (!firebaseUser && !isSessionUser) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  const start = () => initLeaderboards(currentUser, sessionCode, isSessionUser);
-
-  if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
-});
+const safeTopic = safeTopicName(topic);
 
 
-// =========================
-// HELPERS
-// =========================
-function personalScoreDocId(topic, mode) {
-  return `${safeTopicName(topic)}_${mode}`;
-}
+// ============================================
+// LEADERBOARD TITLE
+// ============================================
 
-function schoolLeaderboardDocId(school, topic, mode) {
-  const safe = safeTopicName(topic);
-  return `${school}_${safe}_${mode}`;
+function setLeaderboardTitle() {
+  const titleEl = document.getElementById("leaderboardTitle");
+
+  if (!titleEl) return;
+
+  titleEl.textContent = topic
+    ? `${topic} — Session ${sessionCode} Leaderboard`
+    : `Session ${sessionCode} — Leaderboard`;
 }
 
 
-// =========================
-// LOAD PERSONAL SCORES (SESSION-AWARE + LOGS)
-// =========================
-async function loadPersonalScores(currentUser, topic, mode) {
-  console.log("🔍 loadPersonalScores() START — topic:", topic, "mode:", mode);
-
-  if (!currentUser) {
-    console.warn("⚠️ loadPersonalScores(): no currentUser");
-    return [];
-  }
-
-  const safe = safeTopicName(topic);
-  const sessionCode = localStorage.getItem("sessionCode");
-  const deviceID = localStorage.getItem("deviceID");
-
-  console.log("🧩 loadPersonalScores context:", {
-    uid: currentUser.id,
-    school: currentUser.school,
-    sessionCode,
-    deviceID,
-    safe
-  });
-
-  let docRef;
-  let sourceType = "";
-
-  // SESSION USER → read from sessions/{sessionCode}/players/{deviceID}/topics/{safe}
-  if (sessionCode && deviceID && currentUser.school?.startsWith("SESSION_")) {
-    docRef = doc(db, "sessions", sessionCode, "players", deviceID, "topics", safe);
-    sourceType = "sessionTopic";
-  } else {
-    // SCHOOL / NORMAL USER → read from users/{uid}/scores/{safe_mode}
-    const docId = personalScoreDocId(topic, mode);
-    docRef = doc(db, "users", currentUser.id, "scores", docId);
-    sourceType = "userScores";
-  }
-
-  console.log("📄 loadPersonalScores docRef.path:", docRef.path, "sourceType:", sourceType);
-
-  const snap = await getDoc(docRef);
-  console.log("📄 loadPersonalScores snap.exists():", snap.exists());
-
-  if (!snap.exists()) {
-    console.warn("⚠️ loadPersonalScores(): no personal doc found at", docRef.path);
-    return [];
-  }
-
-  const data = snap.data();
-  console.log("✅ loadPersonalScores raw data:", data);
-
-  // Normalise for EXAM so formatter always has totalCorrect, totalWrong, netScore
-  if (mode === "exam") {
-    const correct = Number(data.totalCorrect ?? data.examCorrect ?? 0);
-    const wrong = Number(data.totalWrong ?? data.examWrong ?? 0);
-    const net = Number(data.netScore ?? data.examNet ?? (correct - wrong));
-
-    const normalised = {
-      ...data,
-      totalCorrect: correct,
-      totalWrong: wrong,
-      netScore: net
-    };
-
-    console.log("🧮 loadPersonalScores normalised EXAM data:", normalised);
-    return [normalised];
-  }
-
-  // For theory / matching / binary, raw data is fine
-  return [data];
-}
-
-
-// =========================
-// LOAD SCHOOL EXAM LEADERBOARD (TOP 5, FIXED + LOGS)
-// =========================
-async function loadSchoolExam(currentUser, topic) {
-  if (!currentUser || !currentUser.school) {
-    console.warn("⚠️ loadSchoolExam(): no currentUser or no school");
-    return [];
-  }
-
-  const school = currentUser.school;
-  const docId = schoolLeaderboardDocId(school, topic, "exam");
-  const entriesRef = collection(db, "schoolLeaderboards", docId, "entries");
-
-  console.log("🔍 loadSchoolExam() — path:", `schoolLeaderboards/${docId}/entries`);
-
-  const q = query(entriesRef, orderBy("netScore", "desc"), limit(5));
-
-  const snap = await getDocs(q);
-  const rows = snap.docs.map(d => d.data());
-
-  console.log("✅ loadSchoolExam() rows:", rows);
-  return rows;
-}
-
-
-// =========================
-// LOAD SCHOOL LEADERBOARD (TOP 5, ALL MODES)
-// =========================
-async function loadSchoolLeaderboard(currentUser, topic, mode) {
-  console.log("🔍 loadSchoolLeaderboard() START — mode:", mode, "topic:", topic);
-
-  if (!currentUser || !currentUser.school) {
-    console.warn("⚠️ loadSchoolLeaderboard(): no currentUser or no school");
-    return [];
-  }
-
-  const school = currentUser.school;
-  const docId = schoolLeaderboardDocId(school, topic, mode);
-  const entriesRef = collection(db, "schoolLeaderboards", docId, "entries");
-
-  console.log("🔍 loadSchoolLeaderboard() path:", `schoolLeaderboards/${docId}/entries`);
-
-  let q;
-
-  if (mode === "theory") {
-    q = query(
-      entriesRef,
-      orderBy("score", "desc"),
-      orderBy("accuracy", "desc"),
-      limit(5)
-    );
-  } else if (mode === "matching") {
-    q = query(
-      entriesRef,
-      orderBy("time", "asc"),
-      orderBy("score", "desc"),
-      orderBy("accuracy", "desc"),
-      limit(5)
-    );
-  } else if (
-    mode === "btd" || mode === "btd_easy" ||
-    mode === "dtb" || mode === "dtb_easy" ||
-    mode === "ba"  || mode === "ba_easy"
-  ) {
-    q = query(
-      entriesRef,
-      orderBy("score", "desc"),
-      orderBy("accuracy", "desc"),
-      limit(5)
-    );
-  } else if (mode === "exam") {
-    // Fallback if called here
-    q = query(
-      entriesRef,
-      orderBy("netScore", "desc"),
-      limit(5)
-    );
-  } else {
-    console.warn("⚠️ loadSchoolLeaderboard(): unsupported mode", mode);
-    return [];
-  }
-
-  const snap = await getDocs(q);
-  const rows = snap.docs.map(d => d.data());
-
-  console.log("✅ loadSchoolLeaderboard() rows:", rows);
-  return rows;
-}
-
-// =========================
-// SESSION MODE LEADERBOARD (TOPIC-BASED, FIXED VERSION + LOGS)
-// =========================
-async function loadSessionLeaderboard(topic, mode) {
-  const sessionCode = localStorage.getItem("sessionCode");
-  if (!sessionCode) {
-    console.warn("⚠️ loadSessionLeaderboard(): no sessionCode");
-    return [];
-  }
-
-  const safe = safeTopicName(topic);
-  console.log("🔍 loadSessionLeaderboard() START — sessionCode:", sessionCode, "topic:", topic, "safe:", safe, "mode:", mode);
-
-  const playersRef = collection(db, "sessions", sessionCode, "players");
-  const playersSnap = await getDocs(playersRef);
-
-  console.log("📄 loadSessionLeaderboard() players count:", playersSnap.size);
-
-  const results = [];
-
-  for (const playerDoc of playersSnap.docs) {
-    const player = playerDoc.data();
-    const deviceID = player.deviceID;
-    if (!deviceID) {
-      console.warn("⚠️ Player without deviceID, skipping:", playerDoc.id);
-      continue;
-    }
-
-    // Try to read topic doc, but DO NOT require it
-    const topicRef = doc(db, "sessions", sessionCode, "players", deviceID, "topics", safe);
-    const topicSnap = await getDoc(topicRef);
-
-    const t = topicSnap.exists() ? topicSnap.data() : {};
-
-    // Prefer topic doc values, fallback to player doc
-    const theoryScore     = t.theoryScore     ?? player.theoryScore     ?? 0;
-    const theoryAccuracy  = t.theoryAccuracy  ?? player.theoryAccuracy  ?? 0;
-    const matchScore      = t.matchScore      ?? player.matchScore      ?? 0;
-    const examNet         = t.examNet         ?? player.examNet         ?? 0;
-
-    // Build entry
-    const entry = {
-      nickname: player.nickname,
-      deviceID,
-      theoryScore,
-      theoryAccuracy,
-      matchScore,
-      examNet
-    };
-
-    // Only include players with a real score
-    if (mode === "theory" && theoryScore > 0) {
-      results.push(entry);
-    }
-
-    if (mode === "matching" && matchScore > 0) {
-      results.push(entry);
-    }
-
-    if (mode === "exam" && examNet > 0) {
-      results.push(entry);
-    }
-  }
-
-  console.log("📊 loadSessionLeaderboard() raw results:", results);
-
-  // ===== SORTING & TOP 5 FILTER =====
-  let sorted = [];
-
-  if (mode === "theory") {
-    sorted = results
-      .sort((a, b) =>
-        (b.theoryScore ?? 0) - (a.theoryScore ?? 0) ||
-        (b.theoryAccuracy ?? 0) - (a.theoryAccuracy ?? 0)
-      );
-  }
-
-  else if (mode === "matching") {
-    sorted = results
-      .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
-  }
-
-  else if (mode === "exam") {
-    sorted = results
-      .sort((a, b) => Number(b.examNet ?? 0) - Number(a.examNet ?? 0));
-  }
-
-  const top5 = sorted.slice(0, 5);
-
-  console.log("📊 loadSessionLeaderboard() FINAL TOP 5:", top5);
-  return top5;
-}
-
-
-
-// =========================
-// RENDER TOP 5
-// =========================
-function renderTop5(containerId, entries, formatFn) {
-  console.log("🖥 renderTop5() for:", containerId, "entries:", entries);
-
-  const container = document.getElementById(containerId);
-  if (!container) {
-    console.warn("⚠️ renderTop5(): container not found:", containerId);
-    return;
-  }
-
-  container.innerHTML = "";
-
-  if (!entries || entries.length === 0) {
-    container.innerHTML = "<p class='no-data'>No scores yet.</p>";
-    return;
-  }
-
-  entries.forEach((e, i) => {
-    const div = document.createElement("div");
-    div.className = "entry";
-    div.textContent = `${i + 1}. ${formatFn(e)}`;
-    container.appendChild(div);
-  });
-}
-
-
-// =========================
-// MODE RENDERERS — THEORY
-// =========================
-async function showTheory(currentUser, isSessionUser) {
-  const params = new URLSearchParams(window.location.search);
-  const topic = decodeURIComponent(params.get("topic") || "");
-  console.log("🔍 showTheory() START — topic:", topic, "isSessionUser:", isSessionUser);
-  console.log("🔍 currentUser:", currentUser);
-
-  const personal = await loadPersonalScores(currentUser, topic, "theory");
-  console.log("✅ showTheory() personal:", personal);
-
-  let schoolOrSession;
-  if (isSessionUser) {
-    schoolOrSession = await loadSessionLeaderboard(topic, "theory");
-    console.log("✅ showTheory() session leaderboard:", schoolOrSession);
-  } else {
-    schoolOrSession = await loadSchoolLeaderboard(currentUser, topic, "theory");
-    console.log("✅ showTheory() school leaderboard:", schoolOrSession);
-  }
-
-  renderTop5("theoryPersonal", personal, e =>
-    `Score: ${e.score ?? e.theoryScore ?? 0}, Accuracy: ${(e.accuracy ?? e.theoryAccuracy ?? 0).toFixed(0)}%`
-  );
-
-  renderTop5("theorySchool", schoolOrSession, e =>
-    `${e.nickname || e.username} — Score: ${e.theoryScore ?? e.score ?? 0}, Accuracy: ${(e.theoryAccuracy ?? e.accuracy ?? 0).toFixed(0)}%`
-  );
-
-  console.log("✅ showTheory() END");
-}
-
-
-// =========================
-// MODE RENDERERS — MATCHING
-// =========================
-async function showMatching(currentUser, isSessionUser) {
-  console.log("🔵 showMatching() START");
-
-  const params = new URLSearchParams(window.location.search);
-  const topic = decodeURIComponent(params.get("topic") || "");
-  console.log("🔍 Topic:", topic);
-
-  const personal = await loadPersonalScores(currentUser, topic, "matching");
-  console.log("📄 Personal matching scores:", personal);
-
-  let schoolOrSession = null;
-  if (isSessionUser) {
-    console.log("🟣 Loading SESSION matching leaderboard");
-    schoolOrSession = await loadSessionLeaderboard(topic, "matching");
-  } else {
-    console.log("🟢 Loading SCHOOL matching leaderboard");
-    schoolOrSession = await loadSchoolLeaderboard(currentUser, topic, "matching");
-  }
-
-  console.log("📄 School/Session matching scores:", schoolOrSession);
-
-  renderTop5("matchingPersonal", personal, e =>
-    `Time: ${Number(e.time ?? e.matchTime ?? 0).toFixed(2)}s, Score: ${e.score ?? e.matchScore ?? 0}, Accuracy: ${Number(e.accuracy ?? e.matchAccuracy ?? 0).toFixed(2)}%, Date: ${e.date ?? ""}`
-  );
-
-  renderTop5("matchingSchool", schoolOrSession, e =>
-    `${e.nickname || e.username} — Time: ${Number(e.time ?? e.matchTime ?? 0).toFixed(2)}s, Score: ${e.score ?? e.matchScore ?? 0}, Accuracy: ${Number(e.accuracy ?? e.matchAccuracy ?? 0).toFixed(2)}%`
-  );
-
-  console.log("🔵 showMatching() END");
-}
-
-
-// =========================
-// EXAM MODE RENDERER (SESSION + SCHOOL, FIXED + LOGS)
-// =========================
-async function showExam(currentUser, isSessionUser) {
-  console.log("========== SHOW EXAM START ==========");
-  console.log("Current User:", currentUser);
-  console.log("Topic (global param):", topic);
-  console.log("Is Session User:", isSessionUser);
-
-  const personal = await loadPersonalScores(currentUser, topic, "exam");
-  console.log("RAW PERSONAL EXAM DATA:", personal);
-
-  let schoolOrSession = null;
-
-  if (isSessionUser) {
-    console.log("Loading SESSION exam leaderboard...");
-    schoolOrSession = await loadSessionLeaderboard(topic, "exam");
-  } else {
-    console.log("Loading SCHOOL exam leaderboard...");
-    schoolOrSession = await loadSchoolExam(currentUser, topic);
-  }
-
-  console.log("RAW SCHOOL/SESSION EXAM DATA:", schoolOrSession);
-
-  // PERSONAL BEST
-  console.log("---- PERSONAL BEST RENDER ----");
-  renderTop5("examPersonal", personal, e => {
-    console.log("PERSONAL ENTRY BEFORE FORMAT:", e);
-
-    const correct = Number(e.totalCorrect ?? e.examCorrect ?? 0);
-    const wrong = Number(e.totalWrong ?? e.examWrong ?? 0);
-    const net = Number(e.netScore ?? e.examNet ?? (correct - wrong));
-
-    console.log("PERSONAL FIELDS:", { correct, wrong, net });
-
-    if (isNaN(correct) || isNaN(wrong) || isNaN(net)) {
-      console.warn("⚠ PERSONAL SCORE HAS INVALID NUMBERS:", e);
-    }
-
-    return `Correct: ${correct}, Wrong: ${wrong}, Net: ${net}, Date: ${e.date ?? ""}`;
-  });
-
-  // SCHOOL / SESSION TOP 5
-  console.log("---- SCHOOL / SESSION RENDER ----");
-  renderTop5("examSchool", schoolOrSession, e => {
-    console.log("SCHOOL/SESSION ENTRY BEFORE FORMAT:", e);
-
-    const correct = Number(e.totalCorrect ?? e.examCorrect ?? 0);
-    const wrong = Number(e.totalWrong ?? e.examWrong ?? 0);
-    const net = Number(e.netScore ?? e.examNet ?? (correct - wrong));
-
-    console.log("SCHOOL/SESSION FIELDS:", { correct, wrong, net });
-
-    if (isNaN(correct) || isNaN(wrong) || isNaN(net)) {
-      console.warn("⚠ SCHOOL/SESSION SCORE HAS INVALID NUMBERS:", e);
-    }
-
-    return `${e.nickname || e.username} — Net: ${net}, Correct: ${correct}, Wrong: ${wrong}`;
-  });
-
-  console.log("========== SHOW EXAM END ==========");
-}
-
-
-// =========================
-// BINARY MODES
-// =========================
-async function showBinaryMode(currentUser, mode, personalId, schoolId, isSessionUser) {
-  console.log("🔍 showBinaryMode() START — mode:", mode, "topic:", topic, "isSessionUser:", isSessionUser);
-
-  const personal = await loadPersonalScores(currentUser, topic, mode);
-
-  let schoolOrSession = null;
-  if (isSessionUser) {
-    schoolOrSession = await loadSessionLeaderboard(topic, mode);
-  } else {
-    schoolOrSession = await loadSchoolLeaderboard(currentUser, topic, mode);
-  }
-
-  console.log("📄 showBinaryMode() personal:", personal);
-  console.log("📄 showBinaryMode() schoolOrSession:", schoolOrSession);
-
-  renderTop5(personalId, personal, e =>
-    `Score: ${e.score ?? 0}, Accuracy: ${Number(e.accuracy ?? 0).toFixed(2)}%, Date: ${e.date ?? ""}`
-  );
-
-  renderTop5(schoolId, schoolOrSession, e =>
-    `${e.nickname || e.username} — Score: ${e.theoryScore ?? e.score ?? 0}, Accuracy: ${Number(e.theoryAccuracy ?? e.accuracy ?? 0).toFixed(2)}%`
-  );
-
-  console.log("🔍 showBinaryMode() END — mode:", mode);
-}
-
-
-// =========================
-// AVAILABLE MODES (BY USER / TOPIC)
-// =========================
-function getAvailableModes(currentUser, topic) {
-  // Right now: allow all modes; hook for future restrictions
-  return [
+// ============================================
+// AVAILABLE MODES
+// ============================================
+
+const topicModes = {
+  "variables and values": [
     "theory",
     "matching",
-    "exam",
+    "exam"
+  ],
+
+  "data types": [
+    "theory",
+    "matching",
+    "exam"
+  ],
+
+  "binary": [
     "btd",
     "btd_easy",
     "dtb",
     "dtb_easy",
     "ba",
     "ba_easy"
-  ];
-}
+  ]
+};
 
-// =========================
-// INIT LEADERBOARDS (FINAL + LOGS)
-// =========================
-async function initLeaderboards(currentUser, sessionCode, isSessionUser) {
-  // Recalculate session info from localStorage
-  sessionCode = localStorage.getItem("sessionCode");
-  isSessionUser = !!sessionCode;
+const validModes =
+  topicModes[topic.trim().toLowerCase()] ||
+  ["theory", "matching", "exam"];
 
-  console.log("=======================================");
-  console.log("🔍 initLeaderboards() START");
-  console.log("🔍 currentUser:", currentUser);
-  console.log("🔍 sessionCode:", sessionCode);
-  console.log("🔍 isSessionUser:", isSessionUser);
-  console.log("=======================================");
 
-  const container = document.querySelector(".leaderboard-container");
+// ============================================
+// HTML SECTION CONFIGURATION
+// ============================================
 
-  let loadingDiv = null;
-  if (container) {
-    loadingDiv = document.createElement("div");
-    loadingDiv.style.padding = "20px";
-    loadingDiv.style.fontSize = "20px";
-    loadingDiv.style.textAlign = "center";
-    loadingDiv.style.color = "#34D399";
-    loadingDiv.textContent = "Fetching leaderboard...";
-    container.prepend(loadingDiv);
+const modeConfig = {
+  theory: {
+    section: "theorySection",
+    personal: "theoryPersonal",
+    leaderboard: "theorySchool"
+  },
+
+  matching: {
+    section: "matchingSection",
+    personal: "matchingPersonal",
+    leaderboard: "matchingSchool"
+  },
+
+  exam: {
+    section: "examSection",
+    personal: "examPersonal",
+    leaderboard: "examSchool"
+  },
+
+  btd: {
+    section: "btdSection",
+    personal: "btdPersonal",
+    leaderboard: "btdSchool"
+  },
+
+  btd_easy: {
+    section: "btdEasySection",
+    personal: "btdEasyPersonal",
+    leaderboard: "btdEasySchool"
+  },
+
+  dtb: {
+    section: "dtbSection",
+    personal: "dtbPersonal",
+    leaderboard: "dtbSchool"
+  },
+
+  dtb_easy: {
+    section: "dtbEasySection",
+    personal: "dtbEasyPersonal",
+    leaderboard: "dtbEasySchool"
+  },
+
+  ba: {
+    section: "baSection",
+    personal: "baPersonal",
+    leaderboard: "baSchool"
+  },
+
+  ba_easy: {
+    section: "baEasySection",
+    personal: "baEasyPersonal",
+    leaderboard: "baEasySchool"
+  }
+};
+
+
+// ============================================
+// SCORE HELPERS
+// ============================================
+
+function firstValue(data, fields, fallback = undefined) {
+  for (const field of fields) {
+    if (
+      data[field] !== undefined &&
+      data[field] !== null &&
+      data[field] !== ""
+    ) {
+      return data[field];
+    }
   }
 
-  // Hide all sections first
-  const sections = [
-    "theorySection",
-    "matchingSection",
-    "examSection",
-    "btdSection",
-    "btdEasySection",
-    "dtbSection",
-    "dtbEasySection",
-    "baSection",
-    "baEasySection"
-  ];
-  sections.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
+  return fallback;
+}
 
-  // Determine topic and valid modes
-  const params = new URLSearchParams(window.location.search);
-  const rawTopic = decodeURIComponent(params.get("topic") || "");
-  const topicLower = rawTopic.toLowerCase();
-  console.log("🔍 initLeaderboards() topic:", rawTopic, "(lower:", topicLower, ")");
+function numberValue(data, fields, fallback = 0) {
+  const value = firstValue(data, fields);
 
-  const topicModes = {
-    "variables and values": ["theory", "matching", "exam"],
-    "data types": ["theory", "matching", "exam"],
-    "binary": ["btd", "btd_easy", "dtb", "dtb_easy", "ba", "ba_easy"]
+  if (value === undefined) return fallback;
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number
+    : fallback;
+}
+
+function hasValue(data, fields) {
+  return fields.some(field =>
+    data[field] !== undefined &&
+    data[field] !== null &&
+    data[field] !== ""
+  );
+}
+
+
+// ============================================
+// MODE FIELD CONFIGURATION
+// ============================================
+
+// These are the field names this reader accepts.
+// Make sure they match your score-saving code.
+
+const binaryFields = {
+  btd: {
+    score: ["btdScore", "btd_score"],
+    accuracy: ["btdAccuracy", "btd_accuracy"],
+    date: ["btdDate", "btd_date"]
+  },
+
+  btd_easy: {
+    score: ["btdEasyScore", "btd_easyScore", "btd_easy_score"],
+    accuracy: ["btdEasyAccuracy", "btd_easyAccuracy", "btd_easy_accuracy"],
+    date: ["btdEasyDate", "btd_easyDate", "btd_easy_date"]
+  },
+
+  dtb: {
+    score: ["dtbScore", "dtb_score"],
+    accuracy: ["dtbAccuracy", "dtb_accuracy"],
+    date: ["dtbDate", "dtb_date"]
+  },
+
+  dtb_easy: {
+    score: ["dtbEasyScore", "dtb_easyScore", "dtb_easy_score"],
+    accuracy: ["dtbEasyAccuracy", "dtb_easyAccuracy", "dtb_easy_accuracy"],
+    date: ["dtbEasyDate", "dtb_easyDate", "dtb_easy_date"]
+  },
+
+  ba: {
+    score: ["baScore", "ba_score"],
+    accuracy: ["baAccuracy", "ba_accuracy"],
+    date: ["baDate", "ba_date"]
+  },
+
+  ba_easy: {
+    score: ["baEasyScore", "ba_easyScore", "ba_easy_score"],
+    accuracy: ["baEasyAccuracy", "ba_easyAccuracy", "ba_easy_accuracy"],
+    date: ["baEasyDate", "ba_easyDate", "ba_easy_date"]
+  }
+};
+
+
+// ============================================
+// NORMALISE PLAYER SCORES
+// ============================================
+
+function normaliseScore(player, topicData, mode) {
+  const data = {
+    ...player,
+    ...topicData
   };
 
-  const validModes = topicModes[topicLower] || ["theory", "matching", "exam"];
-  console.log("🔍 initLeaderboards() validModes:", validModes);
+  const entry = {
+    nickname: player.nickname || "Player",
+    deviceID: player.deviceID || "",
+    mode,
+    date: "",
+    score: 0,
+    accuracy: 0,
+    time: 0,
+    correct: 0,
+    wrong: 0,
+    netScore: 0,
+    hasScore: false
+  };
 
-  // =========================
-  // SESSION MODE
-  // =========================
-  if (isSessionUser) {
-    console.log("🔵 SESSION MODE ACTIVE");
-    if (loadingDiv && container) container.removeChild(loadingDiv);
+  // THEORY
+  if (mode === "theory") {
+    const scoreFields = ["theoryScore"];
+    const accuracyFields = ["theoryAccuracy"];
 
-    if (validModes.includes("theory")) {
-      console.log("➡ Showing THEORY (session)");
-      const sec = document.getElementById("theorySection");
-      if (sec) sec.style.display = "block";
-      await showTheory(currentUser, true);
+    entry.score = numberValue(data, scoreFields);
+    entry.accuracy = numberValue(data, accuracyFields);
+    entry.date = firstValue(data, ["theoryDate"], "");
+
+    entry.hasScore = hasValue(data, scoreFields);
+
+    return entry;
+  }
+
+  // MATCHING
+  if (mode === "matching") {
+    const scoreFields = ["matchScore", "matchingScore"];
+    const timeFields = ["matchTime", "matchingTime"];
+    const accuracyFields = ["matchAccuracy", "matchingAccuracy"];
+
+    entry.score = numberValue(data, scoreFields);
+    entry.time = numberValue(data, timeFields);
+    entry.accuracy = numberValue(data, accuracyFields);
+    entry.date = firstValue(data, ["matchDate", "matchingDate"], "");
+
+    entry.hasScore = hasValue(data, scoreFields);
+
+    return entry;
+  }
+
+  // EXAM
+  if (mode === "exam") {
+    const correctFields = ["examCorrect", "totalCorrect"];
+    const wrongFields = ["examWrong", "totalWrong"];
+    const netFields = ["examNet", "netScore"];
+
+    entry.correct = numberValue(data, correctFields);
+    entry.wrong = numberValue(data, wrongFields);
+
+    entry.netScore = numberValue(
+      data,
+      netFields,
+      entry.correct - entry.wrong
+    );
+
+    entry.date = firstValue(data, ["examDate"], "");
+
+    entry.hasScore =
+      hasValue(data, netFields) ||
+      hasValue(data, correctFields) ||
+      hasValue(data, wrongFields);
+
+    return entry;
+  }
+
+  // BINARY MODES
+  if (binaryFields[mode]) {
+    const fields = binaryFields[mode];
+
+    entry.score = numberValue(data, fields.score);
+    entry.accuracy = numberValue(data, fields.accuracy);
+    entry.date = firstValue(data, fields.date, "");
+
+    entry.hasScore = hasValue(data, fields.score);
+
+    return entry;
+  }
+
+  return entry;
+}
+
+
+// ============================================
+// LOAD ALL SESSION PLAYERS
+// ============================================
+
+async function loadSessionPlayers() {
+  if (!sessionCode) return [];
+
+  console.log("Loading session players:", sessionCode);
+
+  const playersRef = collection(
+    db,
+    "sessions",
+    sessionCode,
+    "players"
+  );
+
+  const playersSnap = await getDocs(playersRef);
+
+  console.log("Players found:", playersSnap.size);
+
+  const players = await Promise.all(
+    playersSnap.docs.map(async playerDoc => {
+      const player = playerDoc.data();
+
+      const playerDeviceID =
+        player.deviceID || playerDoc.id;
+
+      const topicRef = doc(
+        db,
+        "sessions",
+        sessionCode,
+        "players",
+        playerDoc.id,
+        "topics",
+        safeTopic
+      );
+
+      try {
+        const topicSnap = await getDoc(topicRef);
+
+        return {
+          player: {
+            ...player,
+            deviceID: playerDeviceID
+          },
+          topicData: topicSnap.exists()
+            ? topicSnap.data()
+            : {}
+        };
+
+      } catch (error) {
+        console.error(
+          "Failed to load topic for player:",
+          playerDoc.id,
+          error
+        );
+
+        return {
+          player: {
+            ...player,
+            deviceID: playerDeviceID
+          },
+          topicData: {},
+          loadFailed: true
+        };
+      }
+    })
+  );
+
+  return players;
+}
+
+
+// ============================================
+// LOAD PERSONAL SCORES
+// ============================================
+
+async function loadPersonalScores(mode, players) {
+  const currentPlayer = players.find(
+    item => item.player.deviceID === deviceID
+  );
+
+  if (currentPlayer && !currentPlayer.loadFailed) {
+    const entry = normaliseScore(
+      currentPlayer.player,
+      currentPlayer.topicData,
+      mode
+    );
+
+    return entry.hasScore ? [entry] : [];
+  }
+
+  // If the player was not found in the collection,
+  // try their document directly.
+
+  if (currentPlayer?.loadFailed) {
+    return [];
+  }
+
+  try {
+    const playerRef = doc(
+      db,
+      "sessions",
+      sessionCode,
+      "players",
+      deviceID
+    );
+
+    const topicRef = doc(
+      db,
+      "sessions",
+      sessionCode,
+      "players",
+      deviceID,
+      "topics",
+      safeTopic
+    );
+
+    const [playerSnap, topicSnap] = await Promise.all([
+      getDoc(playerRef),
+      getDoc(topicRef)
+    ]);
+
+    if (!playerSnap.exists()) return [];
+
+    const player = {
+      ...playerSnap.data(),
+      deviceID
+    };
+
+    const topicData = topicSnap.exists()
+      ? topicSnap.data()
+      : {};
+
+    const entry = normaliseScore(
+      player,
+      topicData,
+      mode
+    );
+
+    return entry.hasScore ? [entry] : [];
+
+  } catch (error) {
+    console.error("Personal score error:", error);
+    return [];
+  }
+}
+
+
+// ============================================
+// SORT SESSION LEADERBOARD
+// ============================================
+
+function sortLeaderboard(entries, mode) {
+  const sorted = [...entries];
+
+  if (mode === "theory") {
+    sorted.sort((a, b) =>
+      b.score - a.score ||
+      b.accuracy - a.accuracy
+    );
+  }
+
+  else if (mode === "matching") {
+    sorted.sort((a, b) =>
+      b.score - a.score ||
+      (
+        (a.time > 0 ? a.time : Infinity) -
+        (b.time > 0 ? b.time : Infinity)
+      ) ||
+      b.accuracy - a.accuracy
+    );
+  }
+
+  else if (mode === "exam") {
+    sorted.sort((a, b) =>
+      b.netScore - a.netScore ||
+      b.correct - a.correct
+    );
+  }
+
+  else {
+    sorted.sort((a, b) =>
+      b.score - a.score ||
+      b.accuracy - a.accuracy
+    );
+  }
+
+  return sorted.slice(0, 5);
+}
+
+
+// ============================================
+// BUILD SESSION LEADERBOARD
+// ============================================
+
+function loadSessionLeaderboard(mode, players) {
+  console.log("Building session leaderboard:", mode);
+
+  const entries = [];
+
+  for (const item of players) {
+    if (item.loadFailed) continue;
+
+    const entry = normaliseScore(
+      item.player,
+      item.topicData,
+      mode
+    );
+
+    if (entry.hasScore) {
+      entries.push(entry);
     }
+  }
 
-    if (validModes.includes("matching")) {
-      console.log("➡ Showing MATCHING (session)");
-      const sec = document.getElementById("matchingSection");
-      if (sec) sec.style.display = "block";
-      await showMatching(currentUser, true);
-    }
+  const top5 = sortLeaderboard(entries, mode);
 
-    if (validModes.includes("exam")) {
-      console.log("➡ Showing EXAM (session)");
-      const sec = document.getElementById("examSection");
-      if (sec) sec.style.display = "block";
-      await showExam(currentUser, true);
-    }
+  console.log("TOP 5:", mode, top5);
 
-    if (validModes.includes("btd")) {
-      console.log("➡ Showing BTD (session)");
-      const sec = document.getElementById("btdSection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "btd", "btdPersonal", "btdSchool", true);
-    }
+  return top5;
+}
 
-    if (validModes.includes("btd_easy")) {
-      console.log("➡ Showing BTD EASY (session)");
-      const sec = document.getElementById("btdEasySection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "btd_easy", "btdEasyPersonal", "btdEasySchool", true);
-    }
 
-    if (validModes.includes("dtb")) {
-      console.log("➡ Showing DTB (session)");
-      const sec = document.getElementById("dtbSection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "dtb", "dtbPersonal", "dtbSchool", true);
-    }
+// ============================================
+// FORMAT SCORES
+// ============================================
 
-    if (validModes.includes("dtb_easy")) {
-      console.log("➡ Showing DTB EASY (session)");
-      const sec = document.getElementById("dtbEasySection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "dtb_easy", "dtbEasyPersonal", "dtbEasySchool", true);
-    }
+function formatScore(entry, mode, personal = false) {
+  const name = personal
+    ? ""
+    : `${entry.nickname} — `;
 
-    if (validModes.includes("ba")) {
-      console.log("➡ Showing BA (session)");
-      const sec = document.getElementById("baSection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "ba", "baPersonal", "baSchool", true);
-    }
+  const date = entry.date
+    ? `, Date: ${entry.date}`
+    : "";
 
-    if (validModes.includes("ba_easy")) {
-      console.log("➡ Showing BA EASY (session)");
-      const sec = document.getElementById("baEasySection");
-      if (sec) sec.style.display = "block";
-      await showBinaryMode(currentUser, "ba_easy", "baEasyPersonal", "baEasySchool", true);
-    }
+  if (mode === "theory") {
+    return (
+      `${name}Score: ${entry.score}, ` +
+      `Accuracy: ${entry.accuracy.toFixed(0)}%` +
+      (personal ? date : "")
+    );
+  }
 
-    console.log("🔵 SESSION MODE COMPLETE");
+  if (mode === "matching") {
+    const timeText = entry.time > 0
+      ? `${entry.time.toFixed(2)}s`
+      : "N/A";
+
+    return (
+      `${name}Time: ${timeText}, ` +
+      `Score: ${entry.score}, ` +
+      `Accuracy: ${entry.accuracy.toFixed(2)}%` +
+      (personal ? date : "")
+    );
+  }
+
+  if (mode === "exam") {
+    return (
+      `${name}Correct: ${entry.correct}, ` +
+      `Wrong: ${entry.wrong}, ` +
+      `Net: ${entry.netScore}` +
+      (personal ? date : "")
+    );
+  }
+
+  return (
+    `${name}Score: ${entry.score}, ` +
+    `Accuracy: ${entry.accuracy.toFixed(2)}%` +
+    (personal ? date : "")
+  );
+}
+
+
+// ============================================
+// RENDER LEADERBOARD
+// ============================================
+
+function renderTop5(containerId, entries, mode, personal = false) {
+  const container = document.getElementById(containerId);
+
+  if (!container) {
+    console.warn("Missing HTML container:", containerId);
     return;
   }
 
-  // =========================
-  // SCHOOL MODE
-  // =========================
-  console.log("🟢 SCHOOL MODE ACTIVE");
-  if (loadingDiv && container) container.removeChild(loadingDiv);
+  container.innerHTML = "";
 
-  if (validModes.includes("theory")) {
-    console.log("➡ Showing THEORY (school)");
-    const sec = document.getElementById("theorySection");
-    if (sec) sec.style.display = "block";
-    await showTheory(currentUser, false);
+  if (!entries || entries.length === 0) {
+    const message = document.createElement("p");
+    message.className = "no-data";
+    message.textContent = "No scores yet.";
+
+    container.appendChild(message);
+    return;
   }
 
-  if (validModes.includes("matching")) {
-    console.log("➡ Showing MATCHING (school)");
-    const sec = document.getElementById("matchingSection");
-    if (sec) sec.style.display = "block";
-    await showMatching(currentUser, false);
-  }
+  entries.forEach((entry, index) => {
+    const div = document.createElement("div");
 
-  if (validModes.includes("exam")) {
-    console.log("➡ Showing EXAM (school)");
-    const sec = document.getElementById("examSection");
-    if (sec) sec.style.display = "block";
-    await showExam(currentUser, false);
-  }
+    div.className = "entry";
 
-  if (validModes.includes("btd")) {
-    console.log("➡ Showing BTD (school)");
-    const sec = document.getElementById("btdSection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "btd", "btdPersonal", "btdSchool", false);
-  }
+    div.textContent =
+      `${index + 1}. ${formatScore(entry, mode, personal)}`;
 
-  if (validModes.includes("btd_easy")) {
-    console.log("➡ Showing BTD EASY (school)");
-    const sec = document.getElementById("btdEasySection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "btd_easy", "btdEasyPersonal", "btdEasySchool", false);
-  }
-
-  if (validModes.includes("dtb")) {
-    console.log("➡ Showing DTB (school)");
-    const sec = document.getElementById("dtbSection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "dtb", "dtbPersonal", "dtbSchool", false);
-  }
-
-  if (validModes.includes("dtb_easy")) {
-    console.log("➡ Showing DTB EASY (school)");
-    const sec = document.getElementById("dtbEasySection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "dtb_easy", "dtbEasyPersonal", "dtbEasySchool", false);
-  }
-
-  if (validModes.includes("ba")) {
-    console.log("➡ Showing BA (school)");
-    const sec = document.getElementById("baSection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "ba", "baPersonal", "baSchool", false);
-  }
-
-  if (validModes.includes("ba_easy")) {
-    console.log("➡ Showing BA EASY (school)");
-    const sec = document.getElementById("baEasySection");
-    if (sec) sec.style.display = "block";
-    await showBinaryMode(currentUser, "ba_easy", "baEasyPersonal", "baEasySchool", false);
-  }
-
-  console.log("🟢 SCHOOL MODE COMPLETE");
+    container.appendChild(div);
+  });
 }
 
+
+// ============================================
+// DISPLAY ONE GAME MODE
+// ============================================
+
+async function showMode(mode, players) {
+  const config = modeConfig[mode];
+
+  if (!config) return;
+
+  console.log("Showing mode:", mode);
+
+  const personal = await loadPersonalScores(
+    mode,
+    players
+  );
+
+  const leaderboard = loadSessionLeaderboard(
+    mode,
+    players
+  );
+
+  renderTop5(
+    config.personal,
+    personal,
+    mode,
+    true
+  );
+
+  renderTop5(
+    config.leaderboard,
+    leaderboard,
+    mode,
+    false
+  );
+}
+
+
+// ============================================
+// HIDE ALL LEADERBOARD SECTIONS
+// ============================================
+
+function hideAllSections() {
+  Object.values(modeConfig).forEach(config => {
+    const section = document.getElementById(
+      config.section
+    );
+
+    if (section) {
+      section.style.display = "none";
+    }
+  });
+}
+
+
+// ============================================
+// INITIALISE SESSION LEADERBOARDS
+// ============================================
+
+async function initLeaderboards() {
+  console.log("=================================");
+  console.log("SESSION LEADERBOARD START");
+  console.log("Session:", sessionCode);
+  console.log("Device:", deviceID);
+  console.log("Nickname:", nickname);
+  console.log("Topic:", topic);
+  console.log("Modes:", validModes);
+  console.log("=================================");
+
+  if (!sessionCode || !deviceID) return;
+
+  setLeaderboardTitle();
+  hideAllSections();
+
+  const container = document.querySelector(
+    ".leaderboard-container"
+  );
+
+  const loadingDiv = document.createElement("div");
+
+  loadingDiv.style.padding = "20px";
+  loadingDiv.style.fontSize = "20px";
+  loadingDiv.style.textAlign = "center";
+  loadingDiv.style.color = "#34D399";
+
+  loadingDiv.textContent = "Fetching leaderboard...";
+
+  if (container) {
+    container.prepend(loadingDiv);
+  }
+
+  try {
+    // Load players and topic scores once.
+    const players = await loadSessionPlayers();
+
+    console.log("Session player data loaded:", players);
+
+    // Display only modes belonging to this topic.
+    for (const mode of validModes) {
+      const config = modeConfig[mode];
+
+      if (!config) continue;
+
+      const section = document.getElementById(
+        config.section
+      );
+
+      if (section) {
+        section.style.display = "block";
+      }
+
+      await showMode(mode, players);
+    }
+
+    console.log("SESSION LEADERBOARD COMPLETE");
+
+  } catch (error) {
+    console.error(
+      "Failed to initialise session leaderboard:",
+      error
+    );
+
+    if (container) {
+      const errorDiv = document.createElement("p");
+
+      errorDiv.className = "no-data";
+
+      errorDiv.textContent =
+        "Unable to load leaderboard. Please try again.";
+
+      container.appendChild(errorDiv);
+    }
+
+  } finally {
+    loadingDiv.remove();
+  }
+}
+
+
+// ============================================
+// START WHEN PAGE IS READY
+// ============================================
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initLeaderboards,
+    { once: true }
+  );
+} else {
+  initLeaderboards();
+}
