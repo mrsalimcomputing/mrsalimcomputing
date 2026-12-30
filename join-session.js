@@ -55,21 +55,43 @@ console.log("🆕 NEW DEVICE ID GENERATED:", deviceID);
 
 
 // ===============================
-// 3. ALWAYS GENERATE NEW RANDOM COUNTRY NICKNAME
+// 3. ALWAYS GENERATE NEW RANDOM COLOUR + ANIMAL + NUMBER
 // ===============================
 function generateNickname() {
-  const countries = [
-    "USA","Canada","Mexico","Australia","Japan",
-    "Algeria","Cabo Verde","DR Congo","Ivory Coast",
-    "Egypt","Ghana","Morocco","Senegal","South Africa",
-    "Argentina","Brazil","Colombia","Ecuador","Paraguay",
-    "Austria","Belgium","Bosnia and Herzegovina","Croatia","England","France",
-    "Germany","Netherlands","Norway","Portugal","Spain","Sweden","Switzerland"
+
+  const colours = [
+    "Blue","Red","Green","Yellow","Purple","Orange",
+    "Silver","Crimson","Scarlet","Gold","Bronze",
+    "Emerald","Sapphire","Ruby","Navy","Pink",
+    "Violet","Indigo","Maroon","Peach","Steel",
+    "Charcoal","Lavender","Turquoise","Shadow"
   ];
 
-  const country = countries[Math.floor(Math.random() * countries.length)];
-  const number = Math.floor(Math.random() * 900) + 100;
-  return `${country}${number}`;
+  const animals = [
+    "Elephant","Zebra","Giraffe","Crocodile","Alligator",
+    "Hippo","Gazelle","Antelope","Moose","Butterfly",
+    "Deer","Reindeer","Camel","Llama","Alpaca",
+    "Kangaroo","Wallaby","Koala","Panda","Sloth",
+    "Orangutan","Chimpanzee","Bullet Ant","Wasp",
+    "Meerkat","Otter","Beaver","Raccoon","T-Rex",
+    "Porcupine","Armadillo","Anteater","Dog","Cat",
+    "Wild Boar","Hyena","Unicorn","Horse","Mammoth",
+    "Polar Bear","Grizzly","Dragon","Iguana",
+    "Chameleon","Rabbit","Fox","Duck","Turtle",
+    "Anaconda","Rattlesnake","King Cobra","Hornet",
+    "Scorpion","Spider","Octopus","Squid","Jellyfish",
+    "Dolphin","Whale","Seal","Penguin","Flamingo",
+    "Peacock","Ostrich","Emu","Parrot","Macaw",
+    "Pelican","Swan","Stork","Vulture","Falconet",
+    "Woodpecker","Sword Fish","Lion","Tiger",
+    "Jaguar","Snow Leopard"
+  ];
+
+  const colour = colours[Math.floor(Math.random() * colours.length)];
+  const animal = animals[Math.floor(Math.random() * animals.length)];
+  const number = Math.floor(Math.random() * 100) + 1;
+
+  return `${colour} ${animal} ${number}`;
 }
 
 let nickname = generateNickname();
