@@ -11,6 +11,8 @@ let correctAnswer = null;
 let timerInterval = null;
 let lockInput = false;
 
+let correctAnswers = 0;
+
 let questionsAttempted = 0;
 let accuracy = 0;
 
@@ -49,6 +51,8 @@ function startBinaryEasyTimer() {
 // START QUIZ
 // ===============================
 export function startBinaryEasyQuiz() {
+
+    correctAnswers = 0;
 
     if (rulesPopup) rulesPopup.style.display = "none";
     if (endPopup) endPopup.style.display = "none";
@@ -109,7 +113,7 @@ function generateEasyQuestion() {
 // ===============================
 function checkEasyAnswer(selected) {
 
-    if (lockInput) return;
+    if (lockInput) return; 
     lockInput = true;
 
     const buttons = document.querySelectorAll(".quiz-btn");
@@ -120,6 +124,7 @@ function checkEasyAnswer(selected) {
     questionsAttempted++;
 
     if (isCorrect) {
+        correctAnswers++;
         score += 1;
         flashCorrect();
     } else {
@@ -127,8 +132,8 @@ function checkEasyAnswer(selected) {
         flashWrong();
     }
 
-    accuracy = (score / questionsAttempted) * 100;
-
+    accuracy = (correctAnswers / questionsAttempted) * 100;
+    
     updateStatsBar();
 
     generateEasyQuestion();
