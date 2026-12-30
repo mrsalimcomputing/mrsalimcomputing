@@ -64,7 +64,7 @@ function generateNickname() {
     "Silver","Crimson","Scarlet","Gold","Bronze",
     "Emerald","Sapphire","Ruby","Navy","Pink",
     "Violet","Indigo","Maroon","Peach",
-    "Charcoal","Lavender","Turquoise","Shadow"
+    "Charcoal","Lavender","Turquoise"
   ];
 
   const animals = [
