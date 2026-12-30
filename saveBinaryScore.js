@@ -1,54 +1,131 @@
-import { auth, db } from "./firebaseConfig.js";
-import { getCurrentUser } from "./userManager.js";
+import { db } from "./firebaseConfig.js";
+
 import {
   doc,
-  setDoc,
-  collection,
-  addDoc,
-  serverTimestamp
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-function safeTopicName(raw) {
-  return raw
-    .replace(/\//g, "_")
-    .replace(/\\/g, "_")
-    .replace(/ /g, "_")
-    .replace(/[^\w\-]/g, "_");
-}
+// All six binary modes use the same topic document.
+const binaryModes = {
+  btd: {
+    score: "btdScore",
+    accuracy: "btdAccuracy",
+    date: "btdDate"
+  },
+  btd_easy: {
+    score: "btdEasyScore",
+    accuracy: "btdEasyAccuracy",
+    date: "btdEasyDate"
+  },
+  dtb: {
+    score: "dtbScore",
+    accuracy: "dtbAccuracy",
+    date: "dtbDate"
+  },
+  dtb_easy: {
+    score: "dtbEasyScore",
+    accuracy: "dtbEasyAccuracy",
+    date: "dtbEasyDate"
+  },
+  ba: {
+    score: "baScore",
+    accuracy: "baAccuracy",
+    date: "baDate"
+  },
+  ba_easy: {
+    score: "baEasyScore",
+    accuracy: "baEasyAccuracy",
+    date: "baEasyDate"
+  }
+};
 
+// Keep four arguments for compatibility with your game engines.
 export async function saveBinaryScore(topic, mode, score, accuracy) {
-  const user = getCurrentUser();
-  if (!user) return;
+  const sessionCode = localStorage.getItem("sessionCode");
+  const deviceID = localStorage.getItem("deviceID");
 
-  const uid = user.id;
-  const school = user.school;
-  const safe = safeTopicName(topic);
+  if (!sessionCode || !deviceID) {
+    throw new Error("Missing sessionCode or deviceID.");
+  }
 
-  const personalId = `${safe}_${mode}`;
-  const schoolId = `${school}_${safe}_${mode}`;
+  const config = binaryModes[mode];
 
-  // PERSONAL BEST
-  await setDoc(
-    doc(db, "users", uid, "scores", personalId),
-    {
-      score,
-      accuracy,
-      date: new Date().toLocaleString()
-    },
-    { merge: true }
+  if (!config) {
+    throw new Error(`Unsupported binary mode: ${mode}`);
+  }
+
+  const numericScore = Number(score);
+  const numericAccuracy = Number(accuracy);
+
+  if (
+    !Number.isFinite(numericScore) ||
+    !Number.isFinite(numericAccuracy) ||
+    numericScore < 0 ||
+    numericAccuracy < 0 ||
+    numericAccuracy > 100
+  ) {
+    throw new Error("Invalid score or accuracy.");
+  }
+
+  const topicRef = doc(
+    db,
+    "sessions",
+    sessionCode,
+    "players",
+    deviceID,
+    "topics",
+    "binary"
   );
 
-  // SCHOOL LEADERBOARD ENTRY
-  await addDoc(
-    collection(db, "schoolLeaderboards", schoolId, "entries"),
-    {
-      username: user.username,
-      school: user.school,   // ⭐ REQUIRED FOR FIRESTORE RULES
-      score,
-      accuracy,
-      date: new Date().toLocaleString(),
-      timestamp: serverTimestamp()
-    }
-  );
+  console.log("Saving binary score:", {
+    topic,
+    mode,
+    score: numericScore,
+    accuracy: numericAccuracy,
+    path: topicRef.path
+  });
 
+  try {
+    const result = await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(topicRef);
+      const previous = snapshot.exists() ? snapshot.data() : {};
+
+      const previousScore = Number(previous[config.score] ?? -1);
+      const previousAccuracy = Number(previous[config.accuracy] ?? 0);
+
+      const isBetter =
+        numericScore > previousScore ||
+        (
+          numericScore === previousScore &&
+          numericAccuracy > previousAccuracy
+        );
+
+      if (!isBetter) {
+        return "unchanged";
+      }
+
+      transaction.set(
+        topicRef,
+        {
+          [config.score]: numericScore,
+          [config.accuracy]: numericAccuracy,
+          [config.date]: new Date().toISOString()
+        },
+        { merge: true }
+      );
+
+      return "saved";
+    });
+
+    console.log(
+      result === "saved"
+        ? `✅ ${mode} personal best saved.`
+        : `ℹ️ ${mode} existing personal best retained.`
+    );
+
+    return result;
+  } catch (error) {
+    console.error("❌ Binary score save failed:", error);
+    throw error;
+  }
 }
