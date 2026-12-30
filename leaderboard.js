@@ -1,7 +1,3 @@
-// ============================================
-// SESSION-ONLY LEADERBOARD SYSTEM
-// ============================================
-
 import { db } from "./firebaseConfig.js";
 
 import {
@@ -11,7 +7,6 @@ import {
   getDocs
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-
 // ============================================
 // SESSION INFORMATION
 // ============================================
@@ -20,30 +15,7 @@ const sessionCode = localStorage.getItem("sessionCode");
 const deviceID = localStorage.getItem("deviceID");
 const nickname = localStorage.getItem("nickname");
 
-console.log("SESSION DEBUG:", {
-  sessionCode,
-  deviceID,
-  nickname
-});
-
-
-// ============================================
-// SESSION ACCESS CHECK
-// ============================================
-
-if (!sessionCode || !deviceID) {
-  console.warn("No session information found.");
-
-  window.location.replace("login.html");
-}
-
-
-// ============================================
-// TOPIC INFORMATION
-// ============================================
-
 const params = new URLSearchParams(window.location.search);
-
 const topic = params.get("topic") || "";
 
 function safeTopicName(value) {
@@ -56,39 +28,13 @@ function safeTopicName(value) {
 
 const safeTopic = safeTopicName(topic);
 
-
 // ============================================
-// LEADERBOARD TITLE
-// ============================================
-
-function setLeaderboardTitle() {
-  const titleEl = document.getElementById("leaderboardTitle");
-
-  if (!titleEl) return;
-
-  titleEl.textContent = topic
-    ? `${topic} — Session ${sessionCode} Leaderboard`
-    : `Session ${sessionCode} — Leaderboard`;
-}
-
-
-// ============================================
-// AVAILABLE MODES
+// TOPIC MODES
 // ============================================
 
 const topicModes = {
-  "variables and values": [
-    "theory",
-    "matching",
-    "exam"
-  ],
-
-  "data types": [
-    "theory",
-    "matching",
-    "exam"
-  ],
-
+  "variables and values": ["theory", "matching", "exam"],
+  "data types": ["theory", "matching", "exam"],
   "binary": [
     "btd",
     "btd_easy",
@@ -103,9 +49,8 @@ const validModes =
   topicModes[topic.trim().toLowerCase()] ||
   ["theory", "matching", "exam"];
 
-
 // ============================================
-// HTML SECTION CONFIGURATION
+// EXISTING HTML IDS
 // ============================================
 
 const modeConfig = {
@@ -114,49 +59,41 @@ const modeConfig = {
     personal: "theoryPersonal",
     leaderboard: "theorySchool"
   },
-
   matching: {
     section: "matchingSection",
     personal: "matchingPersonal",
     leaderboard: "matchingSchool"
   },
-
   exam: {
     section: "examSection",
     personal: "examPersonal",
     leaderboard: "examSchool"
   },
-
   btd: {
     section: "btdSection",
     personal: "btdPersonal",
     leaderboard: "btdSchool"
   },
-
   btd_easy: {
     section: "btdEasySection",
     personal: "btdEasyPersonal",
     leaderboard: "btdEasySchool"
   },
-
   dtb: {
     section: "dtbSection",
     personal: "dtbPersonal",
     leaderboard: "dtbSchool"
   },
-
   dtb_easy: {
     section: "dtbEasySection",
     personal: "dtbEasyPersonal",
     leaderboard: "dtbEasySchool"
   },
-
   ba: {
     section: "baSection",
     personal: "baPersonal",
     leaderboard: "baSchool"
   },
-
   ba_easy: {
     section: "baEasySection",
     personal: "baEasyPersonal",
@@ -164,197 +101,163 @@ const modeConfig = {
   }
 };
 
-
 // ============================================
-// SCORE HELPERS
+// BINARY FIELD NAMES
+// These match saveBinaryScore.js exactly.
 // ============================================
-
-function firstValue(data, fields, fallback = undefined) {
-  for (const field of fields) {
-    if (
-      data[field] !== undefined &&
-      data[field] !== null &&
-      data[field] !== ""
-    ) {
-      return data[field];
-    }
-  }
-
-  return fallback;
-}
-
-function numberValue(data, fields, fallback = 0) {
-  const value = firstValue(data, fields);
-
-  if (value === undefined) return fallback;
-
-  const number = Number(value);
-
-  return Number.isFinite(number)
-    ? number
-    : fallback;
-}
-
-function hasValue(data, fields) {
-  return fields.some(field =>
-    data[field] !== undefined &&
-    data[field] !== null &&
-    data[field] !== ""
-  );
-}
-
-
-// ============================================
-// MODE FIELD CONFIGURATION
-// ============================================
-
-// These are the field names this reader accepts.
-// Make sure they match your score-saving code.
 
 const binaryFields = {
   btd: {
-    score: ["btdScore", "btd_score"],
-    accuracy: ["btdAccuracy", "btd_accuracy"],
-    date: ["btdDate", "btd_date"]
+    score: "btdScore",
+    accuracy: "btdAccuracy",
+    date: "btdDate"
   },
-
   btd_easy: {
-    score: ["btdEasyScore", "btd_easyScore", "btd_easy_score"],
-    accuracy: ["btdEasyAccuracy", "btd_easyAccuracy", "btd_easy_accuracy"],
-    date: ["btdEasyDate", "btd_easyDate", "btd_easy_date"]
+    score: "btdEasyScore",
+    accuracy: "btdEasyAccuracy",
+    date: "btdEasyDate"
   },
-
   dtb: {
-    score: ["dtbScore", "dtb_score"],
-    accuracy: ["dtbAccuracy", "dtb_accuracy"],
-    date: ["dtbDate", "dtb_date"]
+    score: "dtbScore",
+    accuracy: "dtbAccuracy",
+    date: "dtbDate"
   },
-
   dtb_easy: {
-    score: ["dtbEasyScore", "dtb_easyScore", "dtb_easy_score"],
-    accuracy: ["dtbEasyAccuracy", "dtb_easyAccuracy", "dtb_easy_accuracy"],
-    date: ["dtbEasyDate", "dtb_easyDate", "dtb_easy_date"]
+    score: "dtbEasyScore",
+    accuracy: "dtbEasyAccuracy",
+    date: "dtbEasyDate"
   },
-
   ba: {
-    score: ["baScore", "ba_score"],
-    accuracy: ["baAccuracy", "ba_accuracy"],
-    date: ["baDate", "ba_date"]
+    score: "baScore",
+    accuracy: "baAccuracy",
+    date: "baDate"
   },
-
   ba_easy: {
-    score: ["baEasyScore", "ba_easyScore", "ba_easy_score"],
-    accuracy: ["baEasyAccuracy", "ba_easyAccuracy", "ba_easy_accuracy"],
-    date: ["baEasyDate", "ba_easyDate", "ba_easy_date"]
+    score: "baEasyScore",
+    accuracy: "baEasyAccuracy",
+    date: "baEasyDate"
   }
 };
 
+// ============================================
+// VALUE HELPERS
+// ============================================
+
+function firstValue(data, fields) {
+  for (const field of fields) {
+    const value = data[field];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      value !== ""
+    ) {
+      return value;
+    }
+  }
+
+  return undefined;
+}
+
+function numericValue(data, fields) {
+  const value = firstValue(data, fields);
+
+  if (value === undefined) return null;
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function displayNumber(value, decimals = 0) {
+  return value === null
+    ? "N/A"
+    : Number(value).toFixed(decimals);
+}
 
 // ============================================
-// NORMALISE PLAYER SCORES
+// NORMALISE SCORES
 // ============================================
 
 function normaliseScore(player, topicData, mode) {
-  const data = {
-    ...player,
-    ...topicData
-  };
+  // Topic data takes priority over player-level fields.
+  const data = { ...player, ...topicData };
 
   const entry = {
-    nickname: player.nickname || "Player",
-    deviceID: player.deviceID || "",
-    mode,
+    nickname: player.nickname || player.username || "Player",
+    deviceID: player.deviceID,
+    score: null,
+    accuracy: null,
+    time: null,
+    correct: null,
+    wrong: null,
+    netScore: null,
     date: "",
-    score: 0,
-    accuracy: 0,
-    time: 0,
-    correct: 0,
-    wrong: 0,
-    netScore: 0,
     hasScore: false
   };
 
-  // THEORY
   if (mode === "theory") {
-    const scoreFields = ["theoryScore"];
-    const accuracyFields = ["theoryAccuracy"];
-
-    entry.score = numberValue(data, scoreFields);
-    entry.accuracy = numberValue(data, accuracyFields);
-    entry.date = firstValue(data, ["theoryDate"], "");
-
-    entry.hasScore = hasValue(data, scoreFields);
-
-    return entry;
+    entry.score = numericValue(data, ["theoryScore"]);
+    entry.accuracy = numericValue(data, ["theoryAccuracy"]);
+    entry.date = firstValue(data, ["theoryDate"]) || "";
+    entry.hasScore = entry.score !== null;
   }
 
-  // MATCHING
-  if (mode === "matching") {
-    const scoreFields = ["matchScore", "matchingScore"];
-    const timeFields = ["matchTime", "matchingTime"];
-    const accuracyFields = ["matchAccuracy", "matchingAccuracy"];
-
-    entry.score = numberValue(data, scoreFields);
-    entry.time = numberValue(data, timeFields);
-    entry.accuracy = numberValue(data, accuracyFields);
-    entry.date = firstValue(data, ["matchDate", "matchingDate"], "");
-
-    entry.hasScore = hasValue(data, scoreFields);
-
-    return entry;
+  else if (mode === "matching") {
+    entry.score = numericValue(data, ["matchScore", "matchingScore"]);
+    entry.accuracy = numericValue(data, [
+      "matchAccuracy",
+      "matchingAccuracy"
+    ]);
+    entry.time = numericValue(data, ["matchTime", "matchingTime"]);
+    entry.date = firstValue(data, ["matchDate", "matchingDate"]) || "";
+    entry.hasScore = entry.score !== null;
   }
 
-  // EXAM
-  if (mode === "exam") {
-    const correctFields = ["examCorrect", "totalCorrect"];
-    const wrongFields = ["examWrong", "totalWrong"];
-    const netFields = ["examNet", "netScore"];
+  else if (mode === "exam") {
+    entry.correct = numericValue(data, [
+      "examCorrect",
+      "totalCorrect"
+    ]);
+    entry.wrong = numericValue(data, [
+      "examWrong",
+      "totalWrong"
+    ]);
+    entry.netScore = numericValue(data, [
+      "examNet",
+      "netScore"
+    ]);
 
-    entry.correct = numberValue(data, correctFields);
-    entry.wrong = numberValue(data, wrongFields);
+    if (
+      entry.netScore === null &&
+      entry.correct !== null &&
+      entry.wrong !== null
+    ) {
+      entry.netScore = entry.correct - entry.wrong;
+    }
 
-    entry.netScore = numberValue(
-      data,
-      netFields,
-      entry.correct - entry.wrong
-    );
-
-    entry.date = firstValue(data, ["examDate"], "");
-
-    entry.hasScore =
-      hasValue(data, netFields) ||
-      hasValue(data, correctFields) ||
-      hasValue(data, wrongFields);
-
-    return entry;
+    entry.date = firstValue(data, ["examDate"]) || "";
+    entry.hasScore = entry.netScore !== null;
   }
 
-  // BINARY MODES
-  if (binaryFields[mode]) {
+  else if (binaryFields[mode]) {
     const fields = binaryFields[mode];
 
-    entry.score = numberValue(data, fields.score);
-    entry.accuracy = numberValue(data, fields.accuracy);
-    entry.date = firstValue(data, fields.date, "");
-
-    entry.hasScore = hasValue(data, fields.score);
-
-    return entry;
+    // Read the mode-specific fields only.
+    entry.score = numericValue(data, [fields.score]);
+    entry.accuracy = numericValue(data, [fields.accuracy]);
+    entry.date = firstValue(data, [fields.date]) || "";
+    entry.hasScore = entry.score !== null;
   }
 
   return entry;
 }
 
-
 // ============================================
-// LOAD ALL SESSION PLAYERS
+// LOAD SESSION PLAYERS ONCE
 // ============================================
 
 async function loadSessionPlayers() {
-  if (!sessionCode) return [];
-
-  console.log("Loading session players:", sessionCode);
-
   const playersRef = collection(
     db,
     "sessions",
@@ -364,14 +267,12 @@ async function loadSessionPlayers() {
 
   const playersSnap = await getDocs(playersRef);
 
-  console.log("Players found:", playersSnap.size);
-
-  const players = await Promise.all(
+  return Promise.all(
     playersSnap.docs.map(async playerDoc => {
-      const player = playerDoc.data();
-
-      const playerDeviceID =
-        player.deviceID || playerDoc.id;
+      const player = {
+        ...playerDoc.data(),
+        deviceID: playerDoc.id
+      };
 
       const topicRef = doc(
         db,
@@ -387,415 +288,218 @@ async function loadSessionPlayers() {
         const topicSnap = await getDoc(topicRef);
 
         return {
-          player: {
-            ...player,
-            deviceID: playerDeviceID
-          },
-          topicData: topicSnap.exists()
-            ? topicSnap.data()
-            : {}
+          player,
+          topicData: topicSnap.exists() ? topicSnap.data() : {},
+          loadFailed: false
         };
-
       } catch (error) {
         console.error(
-          "Failed to load topic for player:",
+          "Failed to load player topic:",
           playerDoc.id,
           error
         );
 
         return {
-          player: {
-            ...player,
-            deviceID: playerDeviceID
-          },
+          player,
           topicData: {},
           loadFailed: true
         };
       }
     })
   );
-
-  return players;
 }
 
-
 // ============================================
-// LOAD PERSONAL SCORES
-// ============================================
-
-async function loadPersonalScores(mode, players) {
-  const currentPlayer = players.find(
-    item => item.player.deviceID === deviceID
-  );
-
-  if (currentPlayer && !currentPlayer.loadFailed) {
-    const entry = normaliseScore(
-      currentPlayer.player,
-      currentPlayer.topicData,
-      mode
-    );
-
-    return entry.hasScore ? [entry] : [];
-  }
-
-  // If the player was not found in the collection,
-  // try their document directly.
-
-  if (currentPlayer?.loadFailed) {
-    return [];
-  }
-
-  try {
-    const playerRef = doc(
-      db,
-      "sessions",
-      sessionCode,
-      "players",
-      deviceID
-    );
-
-    const topicRef = doc(
-      db,
-      "sessions",
-      sessionCode,
-      "players",
-      deviceID,
-      "topics",
-      safeTopic
-    );
-
-    const [playerSnap, topicSnap] = await Promise.all([
-      getDoc(playerRef),
-      getDoc(topicRef)
-    ]);
-
-    if (!playerSnap.exists()) return [];
-
-    const player = {
-      ...playerSnap.data(),
-      deviceID
-    };
-
-    const topicData = topicSnap.exists()
-      ? topicSnap.data()
-      : {};
-
-    const entry = normaliseScore(
-      player,
-      topicData,
-      mode
-    );
-
-    return entry.hasScore ? [entry] : [];
-
-  } catch (error) {
-    console.error("Personal score error:", error);
-    return [];
-  }
-}
-
-
-// ============================================
-// SORT SESSION LEADERBOARD
+// SORT AND RETURN TOP FIVE
 // ============================================
 
-function sortLeaderboard(entries, mode) {
+function getTop5(entries, mode) {
   const sorted = [...entries];
 
-  if (mode === "theory") {
+  if (mode === "exam") {
     sorted.sort((a, b) =>
-      b.score - a.score ||
-      b.accuracy - a.accuracy
+      b.netScore - a.netScore ||
+      (b.correct ?? 0) - (a.correct ?? 0)
     );
   }
 
   else if (mode === "matching") {
     sorted.sort((a, b) =>
       b.score - a.score ||
-      (
-        (a.time > 0 ? a.time : Infinity) -
-        (b.time > 0 ? b.time : Infinity)
-      ) ||
-      b.accuracy - a.accuracy
-    );
-  }
-
-  else if (mode === "exam") {
-    sorted.sort((a, b) =>
-      b.netScore - a.netScore ||
-      b.correct - a.correct
+      (a.time ?? Infinity) - (b.time ?? Infinity) ||
+      (b.accuracy ?? 0) - (a.accuracy ?? 0)
     );
   }
 
   else {
     sorted.sort((a, b) =>
       b.score - a.score ||
-      b.accuracy - a.accuracy
+      (b.accuracy ?? 0) - (a.accuracy ?? 0)
     );
   }
 
   return sorted.slice(0, 5);
 }
 
-
 // ============================================
-// BUILD SESSION LEADERBOARD
-// ============================================
-
-function loadSessionLeaderboard(mode, players) {
-  console.log("Building session leaderboard:", mode);
-
-  const entries = [];
-
-  for (const item of players) {
-    if (item.loadFailed) continue;
-
-    const entry = normaliseScore(
-      item.player,
-      item.topicData,
-      mode
-    );
-
-    if (entry.hasScore) {
-      entries.push(entry);
-    }
-  }
-
-  const top5 = sortLeaderboard(entries, mode);
-
-  console.log("TOP 5:", mode, top5);
-
-  return top5;
-}
-
-
-// ============================================
-// FORMAT SCORES
+// FORMAT ENTRIES
 // ============================================
 
-function formatScore(entry, mode, personal = false) {
-  const name = personal
-    ? ""
-    : `${entry.nickname} — `;
-
-  const date = entry.date
-    ? `, Date: ${entry.date}`
-    : "";
+function formatEntry(entry, mode, personal = false) {
+  const name = personal ? "" : `${entry.nickname} — `;
 
   if (mode === "theory") {
     return (
-      `${name}Score: ${entry.score}, ` +
-      `Accuracy: ${entry.accuracy.toFixed(0)}%` +
-      (personal ? date : "")
+      `${name}Score: ${displayNumber(entry.score)}, ` +
+      `Accuracy: ${displayNumber(entry.accuracy)}%`
     );
   }
 
   if (mode === "matching") {
-    const timeText = entry.time > 0
-      ? `${entry.time.toFixed(2)}s`
-      : "N/A";
-
     return (
-      `${name}Time: ${timeText}, ` +
-      `Score: ${entry.score}, ` +
-      `Accuracy: ${entry.accuracy.toFixed(2)}%` +
-      (personal ? date : "")
+      `${name}Time: ${
+        entry.time === null
+          ? "N/A"
+          : `${displayNumber(entry.time, 2)}s`
+      }, Score: ${displayNumber(entry.score)}, ` +
+      `Accuracy: ${displayNumber(entry.accuracy, 2)}%`
     );
   }
 
   if (mode === "exam") {
     return (
-      `${name}Correct: ${entry.correct}, ` +
-      `Wrong: ${entry.wrong}, ` +
-      `Net: ${entry.netScore}` +
-      (personal ? date : "")
+      `${name}Correct: ${displayNumber(entry.correct)}, ` +
+      `Wrong: ${displayNumber(entry.wrong)}, ` +
+      `Net: ${displayNumber(entry.netScore)}`
     );
   }
 
   return (
-    `${name}Score: ${entry.score}, ` +
-    `Accuracy: ${entry.accuracy.toFixed(2)}%` +
-    (personal ? date : "")
+    `${name}Score: ${displayNumber(entry.score)}, ` +
+    `Accuracy: ${displayNumber(entry.accuracy, 2)}%`
   );
 }
 
-
 // ============================================
-// RENDER LEADERBOARD
+// RENDER ENTRIES
 // ============================================
 
-function renderTop5(containerId, entries, mode, personal = false) {
+function renderEntries(containerId, entries, mode, personal = false) {
   const container = document.getElementById(containerId);
 
   if (!container) {
-    console.warn("Missing HTML container:", containerId);
+    console.warn("Missing leaderboard container:", containerId);
     return;
   }
 
-  container.innerHTML = "";
+  container.replaceChildren();
 
-  if (!entries || entries.length === 0) {
+  if (entries.length === 0) {
     const message = document.createElement("p");
     message.className = "no-data";
     message.textContent = "No scores yet.";
-
     container.appendChild(message);
     return;
   }
 
   entries.forEach((entry, index) => {
     const div = document.createElement("div");
-
     div.className = "entry";
 
     div.textContent =
-      `${index + 1}. ${formatScore(entry, mode, personal)}`;
+      `${index + 1}. ${formatEntry(entry, mode, personal)}`;
 
     container.appendChild(div);
   });
 }
 
-
 // ============================================
-// DISPLAY ONE GAME MODE
-// ============================================
-
-async function showMode(mode, players) {
-  const config = modeConfig[mode];
-
-  if (!config) return;
-
-  console.log("Showing mode:", mode);
-
-  const personal = await loadPersonalScores(
-    mode,
-    players
-  );
-
-  const leaderboard = loadSessionLeaderboard(
-    mode,
-    players
-  );
-
-  renderTop5(
-    config.personal,
-    personal,
-    mode,
-    true
-  );
-
-  renderTop5(
-    config.leaderboard,
-    leaderboard,
-    mode,
-    false
-  );
-}
-
-
-// ============================================
-// HIDE ALL LEADERBOARD SECTIONS
-// ============================================
-
-function hideAllSections() {
-  Object.values(modeConfig).forEach(config => {
-    const section = document.getElementById(
-      config.section
-    );
-
-    if (section) {
-      section.style.display = "none";
-    }
-  });
-}
-
-
-// ============================================
-// INITIALISE SESSION LEADERBOARDS
+// INITIALISE LEADERBOARD
 // ============================================
 
 async function initLeaderboards() {
-  console.log("=================================");
-  console.log("SESSION LEADERBOARD START");
-  console.log("Session:", sessionCode);
-  console.log("Device:", deviceID);
-  console.log("Nickname:", nickname);
-  console.log("Topic:", topic);
-  console.log("Modes:", validModes);
-  console.log("=================================");
-
-  if (!sessionCode || !deviceID) return;
-
-  setLeaderboardTitle();
-  hideAllSections();
-
-  const container = document.querySelector(
-    ".leaderboard-container"
-  );
-
-  const loadingDiv = document.createElement("div");
-
-  loadingDiv.style.padding = "20px";
-  loadingDiv.style.fontSize = "20px";
-  loadingDiv.style.textAlign = "center";
-  loadingDiv.style.color = "#34D399";
-
-  loadingDiv.textContent = "Fetching leaderboard...";
-
-  if (container) {
-    container.prepend(loadingDiv);
+  if (!sessionCode || !deviceID) {
+    window.location.replace("login.html");
+    return;
   }
 
+  const titleEl = document.getElementById("leaderboardTitle");
+
+  if (titleEl) {
+    titleEl.textContent = topic
+      ? `${topic} — Session ${sessionCode} Leaderboard`
+      : `Session ${sessionCode} — Leaderboard`;
+  }
+
+  // Hide all sections first.
+  Object.values(modeConfig).forEach(config => {
+    const section = document.getElementById(config.section);
+    if (section) section.style.display = "none";
+  });
+
+  const container = document.querySelector(".leaderboard-container");
+  const loading = document.createElement("div");
+
+  loading.textContent = "Fetching leaderboard...";
+  loading.style.padding = "20px";
+  loading.style.textAlign = "center";
+
+  if (container) container.prepend(loading);
+
   try {
-    // Load players and topic scores once.
     const players = await loadSessionPlayers();
 
-    console.log("Session player data loaded:", players);
-
-    // Display only modes belonging to this topic.
-    for (const mode of validModes) {
-      const config = modeConfig[mode];
-
-      if (!config) continue;
-
-      const section = document.getElementById(
-        config.section
-      );
-
-      if (section) {
-        section.style.display = "block";
-      }
-
-      await showMode(mode, players);
-    }
-
-    console.log("SESSION LEADERBOARD COMPLETE");
-
-  } catch (error) {
-    console.error(
-      "Failed to initialise session leaderboard:",
-      error
+    const currentPlayer = players.find(
+      item => item.player.deviceID === deviceID
     );
 
-    if (container) {
-      const errorDiv = document.createElement("p");
+    for (const mode of validModes) {
+      const config = modeConfig[mode];
+      if (!config) continue;
 
-      errorDiv.className = "no-data";
+      const section = document.getElementById(config.section);
+      if (section) section.style.display = "block";
 
-      errorDiv.textContent =
-        "Unable to load leaderboard. Please try again.";
+      const allEntries = players
+        .filter(item => !item.loadFailed)
+        .map(item =>
+          normaliseScore(item.player, item.topicData, mode)
+        )
+        .filter(entry => entry.hasScore);
 
-      container.appendChild(errorDiv);
+      const personal = currentPlayer && !currentPlayer.loadFailed
+        ? allEntries.filter(entry => entry.deviceID === deviceID)
+        : [];
+
+      const top5 = getTop5(allEntries, mode);
+
+      renderEntries(config.personal, personal, mode, true);
+      renderEntries(config.leaderboard, top5, mode, false);
     }
 
+    console.log("✅ Session leaderboard loaded:", {
+      sessionCode,
+      topic,
+      playerCount: players.length
+    });
+
+  } catch (error) {
+    console.error("❌ Leaderboard loading failed:", error);
+
+    if (container) {
+      const message = document.createElement("p");
+      message.className = "no-data";
+      message.textContent =
+        "Unable to load leaderboard. Please try again.";
+      container.appendChild(message);
+    }
   } finally {
-    loadingDiv.remove();
+    loading.remove();
   }
 }
 
-
 // ============================================
-// START WHEN PAGE IS READY
+// START
 // ============================================
 
 if (document.readyState === "loading") {
