@@ -63,7 +63,7 @@ function generateNickname() {
     "Blue","Red","Green","Yellow","Purple","Orange",
     "Silver","Crimson","Scarlet","Gold","Bronze",
     "Emerald","Sapphire","Ruby","Navy","Pink",
-    "Violet","Indigo","Maroon","Peach","Steel",
+    "Violet","Indigo","Maroon","Peach",
     "Charcoal","Lavender","Turquoise","Shadow"
   ];
 
