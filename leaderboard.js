@@ -26,7 +26,14 @@ function safeTopicName(value) {
     .replace(/[^a-z0-9_]/g, "");
 }
 
-const safeTopic = safeTopicName(topic);
+const topicLower = topic.trim().toLowerCase();
+
+const isBinaryEasy =
+    topicLower === "binary to denary (easy)";
+
+const safeTopic = isBinaryEasy
+    ? "binary"
+    : safeTopicName(topic);
 
 // ============================================
 // TOPIC MODES
@@ -45,9 +52,11 @@ const topicModes = {
   ]
 };
 
-const validModes =
-  topicModes[topic.trim().toLowerCase()] ||
-  ["theory", "matching", "exam"];
+const validModes = isBinaryEasy
+    ? ["btd_easy"]
+    : topicModes[topicLower] ||
+      ["theory", "matching", "exam"];
+
 
 // ============================================
 // EXISTING HTML IDS
@@ -181,7 +190,9 @@ function displayNumber(value, decimals = 0) {
 
 function normaliseScore(player, topicData, mode) {
   // Topic data takes priority over player-level fields.
-  const data = { ...player, ...topicData };
+  const data = binaryFields[mode]
+      ? { ...topicData }
+      : { ...player, ...topicData };
 
   const entry = {
     nickname: player.nickname || player.username || "Player",

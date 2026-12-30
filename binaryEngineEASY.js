@@ -1,5 +1,5 @@
-import { hideAllScreens } from "../navigation.js";
-import { saveBinaryScore } from "../saveBinaryScore.js";
+import { hideAllScreens } from "./navigation.js";
+import { saveBinaryScore } from "./saveBinaryScore.js";
 
 // ===============================
 // BINARY → DENARY (EASY) — 4-BIT ENGINE
@@ -133,7 +133,7 @@ function checkEasyAnswer(selected) {
     }
 
     accuracy = (correctAnswers / questionsAttempted) * 100;
-    
+
     updateStatsBar();
 
     generateEasyQuestion();
@@ -154,24 +154,56 @@ function flashWrong() {
     setTimeout(() => box.style.background = "#ffffff", 150);
 }
 
-// ===============================
-// END QUIZ
-// ===============================
-function endBinaryEasyQuiz() {
-
+async function endBinaryEasyQuiz() {
     clearInterval(timerInterval);
+    lockInput = true;
 
     const buttons = document.querySelectorAll(".quiz-btn");
     buttons.forEach(btn => btn.disabled = true);
 
-    endScoreText.textContent = `Final Score: ${score}`;
-    endAccuracyText.textContent = `Accuracy: ${accuracy.toFixed(0)}%`;
+    if (endScoreText) {
+        endScoreText.textContent = `Final Score: ${score}`;
+    }
 
-    // ⭐ SAVE SCORE FOR LEADERBOARD
-    saveBinaryScore("binary to denary (easy)", "btd_easy", score, accuracy);
+    if (endAccuracyText) {
+        endAccuracyText.textContent =
+            `Accuracy: ${accuracy.toFixed(0)}%`;
+    }
 
-    if (endPopup) endPopup.style.display = "flex";
+    if (endPopup) {
+        endPopup.style.display = "flex";
+    }
+
+    try {
+        console.log("BINARY EASY: Starting score save", {
+            score,
+            accuracy,
+            sessionCode: localStorage.getItem("sessionCode"),
+            deviceID: localStorage.getItem("deviceID")
+        });
+
+        const result = await saveBinaryScore(
+            "binary to denary (easy)",
+            "btd_easy",
+            score,
+            accuracy
+        );
+
+        console.log("BINARY EASY: Save result:", result);
+
+    } catch (error) {
+        console.error("BINARY EASY: SAVE FAILED", error);
+
+        if (endPopup) {
+            const message = document.createElement("p");
+            message.textContent =
+                "Your score could not be saved. Please check your connection.";
+            message.style.color = "red";
+            endPopup.querySelector(".popup-box")?.appendChild(message);
+        }
+    }
 }
+
 
 // ===============================
 // UPDATE TOP BAR
