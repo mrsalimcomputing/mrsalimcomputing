@@ -5,7 +5,7 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// All six binary modes use the same topic document.
+// All eight binary and hex modes use the same topic document.
 const binaryModes = {
   btd: {
     score: "btdScore",
@@ -36,6 +36,16 @@ const binaryModes = {
     score: "baEasyScore",
     accuracy: "baEasyAccuracy",
     date: "baEasyDate"
+  },
+  htd: {
+    score: "htdScore",
+    accuracy: "htdAccuracy",
+    date: "htdDate"
+  },
+  dth: {
+    score: "dthScore",
+    accuracy: "dthAccuracy",
+    date: "dthDate"
   }
 };
 
