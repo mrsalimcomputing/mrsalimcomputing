@@ -28,35 +28,31 @@ function safeTopicName(value) {
 
 const topicLower = topic.trim().toLowerCase();
 
-const isBinaryEasy =
-    topicLower === "binary to denary (easy)";
+// Only these activity names use the shared topics/binary document.
+// Regular topics (including LAN and WAN) keep their original behaviour.
+const binaryActivityModes = {
+  "binary to denary": "btd",
+  "binary to denary (easy)": "btd_easy",
+  "denary to binary": "dtb",
+  "denary to binary (easy)": "dtb_easy",
+  "binary addition": "ba",
+  "binary addition (easy)": "ba_easy",
+  "hex to denary": "htd",
+  "denary to hex": "dth"
+};
 
-const safeTopic = isBinaryEasy
-    ? "binary"
-    : safeTopicName(topic);
-
-// ============================================
-// TOPIC MODES
-// ============================================
+const selectedBinaryMode = binaryActivityModes[topicLower] || null;
+const safeTopic = selectedBinaryMode ? "binary" : safeTopicName(topic);
 
 const topicModes = {
   "variables and values": ["theory", "matching", "exam"],
   "data types": ["theory", "matching", "exam"],
-  "binary": [
-    "btd",
-    "btd_easy",
-    "dtb",
-    "dtb_easy",
-    "ba",
-    "ba_easy"
-  ]
+  "binary": ["btd", "btd_easy", "dtb", "dtb_easy", "ba", "ba_easy", "htd", "dth"]
 };
 
-const validModes = isBinaryEasy
-    ? ["btd_easy"]
-    : topicModes[topicLower] ||
-      ["theory", "matching", "exam"];
-
+const validModes = selectedBinaryMode
+  ? [selectedBinaryMode]
+  : topicModes[topicLower] || ["theory", "matching", "exam"];
 
 // ============================================
 // EXISTING HTML IDS
@@ -107,6 +103,16 @@ const modeConfig = {
     section: "baEasySection",
     personal: "baEasyPersonal",
     leaderboard: "baEasySchool"
+  },
+  htd: {
+    section: "htdSection",
+    personal: "htdPersonal",
+    leaderboard: "htdSchool"
+  },
+  dth: {
+    section: "dthSection",
+    personal: "dthPersonal",
+    leaderboard: "dthSchool"
   }
 };
 
@@ -145,6 +151,16 @@ const binaryFields = {
     score: "baEasyScore",
     accuracy: "baEasyAccuracy",
     date: "baEasyDate"
+  },
+  htd: {
+    score: "htdScore",
+    accuracy: "htdAccuracy",
+    date: "htdDate"
+  },
+  dth: {
+    score: "dthScore",
+    accuracy: "dthAccuracy",
+    date: "dthDate"
   }
 };
 
