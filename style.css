@@ -669,7 +669,310 @@ h1#leaderboardTitle {
   cursor: pointer;
 }
 
+/* =========================================
+   CLASSROOM SESSION MODE BORDER
+   ========================================= */
 
+.session-frame,
+.session-badge {
+    display: none;
+}
+
+/* Show only when joined to a session */
+body.session-mode .session-frame {
+    display: block;
+    position: fixed;
+    inset: 7px;
+    z-index: 900;
+    pointer-events: none;
+
+    border: 6px solid transparent;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(#0F172A, #0F172A) padding-box,
+        repeating-linear-gradient(
+            45deg,
+            #34D399 0px,
+            #34D399 16px,
+            #0891B2 16px,
+            #0891B2 32px,
+            #0F172A 32px,
+            #0F172A 40px
+        ) border-box;
+
+    background-size: auto, 160px 160px;
+
+    animation: sessionBorderFlow 8s linear infinite;
+}
+
+/* SESSION MODE BADGE */
+
+body.session-mode .session-badge {
+    display: block;
+    position: fixed;
+    top: 75px;
+    right: 20px;
+
+    background: #34D399;
+    color: #0F172A;
+
+    padding: 8px 14px;
+    border: 2px solid #0F172A;
+    border-radius: 8px;
+
+    font-weight: 900;
+    font-size: 0.85rem;
+
+    box-shadow: 4px 4px 0 #0F172A;
+    z-index: 901;
+    pointer-events: none;
+}
+
+/* FIX SESSION BORDER COVERING CONTENT */
+
+body.session-mode .session-frame {
+    background:
+        repeating-linear-gradient(
+            45deg,
+            #34D399 0px,
+            #34D399 16px,
+            #0891B2 16px,
+            #0891B2 32px,
+            #0F172A 32px,
+            #0F172A 40px
+        );
+
+    background-size: 160px 160px;
+
+    /* Only show the pattern in the border */
+    -webkit-mask:
+        linear-gradient(#000 0 0) padding-box,
+        linear-gradient(#000 0 0) border-box;
+    -webkit-mask-composite: xor;
+
+    mask:
+        linear-gradient(#000 0 0) padding-box,
+        linear-gradient(#000 0 0) border-box;
+    mask-composite: exclude;
+
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Keep homepage content above the border */
+body.session-mode #menuScreen {
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================
+   HOMEPAGE HEADER POSITIONING
+   ========================================= */
+
+/* CENTRE WELCOME USERNAME */
+
+body:has(#menuScreen) .welcome-banner {
+    position: relative !important;
+
+    top: auto !important;
+    left: auto !important;
+
+    width: 100%;
+    text-align: center;
+
+    padding-top: 35px;
+
+    font-size: 1.6rem;
+    font-weight: 900;
+
+    z-index: 2;
+}
+
+
+/* CENTRE MOTIVATIONAL QUOTE */
+
+body:has(#menuScreen) .quote-banner {
+    position: relative !important;
+
+    top: auto !important;
+    left: auto !important;
+
+    width: 100%;
+    text-align: center;
+
+    margin-top: 8px;
+
+    font-size: 1rem;
+
+    z-index: 2;
+}
+
+
+/* SESSION MODE BADGE TOP LEFT */
+
+body.session-mode .session-badge {
+    position: absolute !important;
+
+    top: 35px !important;
+    left: 25px !important;
+    right: auto !important;
+
+    z-index: 10;
+}
+
+
+/* KEEP LANGUAGE AND LOGOUT TOP RIGHT */
+
+body:has(#menuScreen) .language-selector {
+    top: 35px;
+    right: 130px;
+    z-index: 10;
+}
+
+body:has(#menuScreen) .logout-btn {
+    top: 35px;
+    right: 25px;
+    z-index: 10;
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 700px) {
+
+    body:has(#menuScreen) .welcome-banner {
+        padding-top: 110px;
+        font-size: 1.2rem;
+    }
+
+    body:has(#menuScreen) .quote-banner {
+        font-size: 0.85rem;
+        padding: 0 15px;
+    }
+
+    body.session-mode .session-badge {
+        top: 25px !important;
+        left: 15px !important;
+        font-size: 0.7rem;
+        padding: 6px 10px;
+    }
+
+    body:has(#menuScreen) .language-selector {
+        top: 75px;
+        right: 120px;
+    }
+
+    body:has(#menuScreen) .logout-btn {
+        top: 75px;
+        right: 15px;
+    }
+
+}
+
+/* =========================================
+   HOMEPAGE SPACING FIX
+   ========================================= */
+
+/* Move main heading upwards */
+body:has(#menuScreen) .menu-title {
+    margin-top: 55px !important;
+}
+
+/* Reduce spacing between homepage elements */
+body:has(#menuScreen) .menu-screen {
+    gap: 12px !important;
+}
+
+/* Reduce space below subtitle */
+body:has(#menuScreen) .menu-subtitle {
+    margin-bottom: 5px !important;
+}
+
+/* Move buttons upwards */
+body:has(#menuScreen) .button-row {
+    margin-top: 5px !important;
+    gap: 12px !important;
+}
+
+/* Keep the welcome message compact */
+body:has(#menuScreen) .welcome-banner {
+    padding-top: 20px !important;
+}
+
+/* Reduce space below quote */
+body:has(#menuScreen) .quote-banner {
+    margin-top: 3px !important;
+}
+
+/* Smaller screens */
+@media (max-height: 750px) {
+
+    body:has(#menuScreen) .menu-title {
+        margin-top: 35px !important;
+        font-size: 3rem;
+    }
+
+    body:has(#menuScreen) .menu-screen {
+        gap: 8px !important;
+    }
+
+}
+
+/* MOVE HOMEPAGE TITLE AND BUTTONS DOWN */
+
+body:has(#menuScreen) #menuScreen {
+    position: relative;
+    top: 55px;
+}
+
+/* =========================================
+   KS3 SESSION MODE BADGE
+   ========================================= */
+
+/* Hide by default */
+body:has(#ks3Screen) .session-badge {
+    display: none;
+}
+
+/* Show only during classroom sessions */
+body.session-mode:has(#ks3Screen) .session-badge {
+    display: block;
+
+    position: absolute;
+
+    top: 25px !important;
+    left: 145px !important;
+    right: auto !important;
+
+    background: #34D399;
+    color: #0F172A;
+
+    padding: 10px 16px;
+
+    border: 2px solid #0F172A;
+    border-radius: 8px;
+
+    font-size: 0.9rem;
+    font-weight: 900;
+
+    box-shadow: 4px 4px 0 #0F172A;
+
+    z-index: 1000;
+}
+
+/* Mobile screens */
+@media (max-width: 700px) {
+
+    body.session-mode:has(#ks3Screen) .session-badge {
+        top: 20px !important;
+        left: 115px !important;
+
+        font-size: 0.7rem;
+        padding: 8px 10px;
+    }
+
+}
 
 
 /* ============================================================

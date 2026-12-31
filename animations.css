@@ -186,3 +186,33 @@
 .screen {
     animation: screenFade 0.4s ease;
 }
+
+/* =========================================
+   ANIMATED SESSION BORDER
+   ========================================= */
+
+@keyframes sessionBorderFlow {
+
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 160px 0;
+    }
+
+}
+
+/* Keep the border moving smoothly */
+
+body.session-mode .session-frame {
+    animation: sessionBorderFlow 4s linear infinite;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    body.session-mode .session-frame {
+        animation: none;
+    }
+}
