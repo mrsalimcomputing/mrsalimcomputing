@@ -74,39 +74,56 @@ export function startBinaryAdditionQuiz() {
 
 // ===============================
 // GENERATE QUESTION
+// 8-BIT INPUTS → 9-BIT ANSWERS
 // ===============================
 function generateQuestion() {
 
     lockInput = false;
 
-    // ⭐ Generate two 8-bit numbers
+    // Generate two 8-bit numbers (0–255)
     const a = Math.floor(Math.random() * 256);
     const b = Math.floor(Math.random() * 256);
 
+    // Display both numbers as 8-bit binary
     const binA = a.toString(2).padStart(8, "0");
     const binB = b.toString(2).padStart(8, "0");
 
-    // ⭐ Correct 8-bit sum
-    const sum = (a + b) & 0xFF;
-    correctAnswer = sum.toString(2).padStart(8, "0");
+    // Add normally without removing the carry bit
+    const sum = a + b;
 
+    // Always display the correct answer as 9 bits
+    correctAnswer = sum.toString(2).padStart(9, "0");
+
+    // Display the question
     document.getElementById("questionBox").textContent =
         `${binA} + ${binB}`;
 
+    // Include the correct answer
     let answers = [correctAnswer];
 
-    // ⭐ Wrong answers (8-bit)
+    // Generate 11 unique incorrect answers
     while (answers.length < 12) {
-        let wrong = Math.floor(Math.random() * 256)
-            .toString(2)
-            .padStart(8, "0");
 
-        if (!answers.includes(wrong)) answers.push(wrong);
+        // Possible sums range from 0 to 510
+        const wrongNumber = Math.floor(Math.random() * 511);
+
+        // Convert every answer to 9-bit binary
+        const wrong = wrongNumber
+            .toString(2)
+            .padStart(9, "0");
+
+        // Prevent duplicate answers
+        if (!answers.includes(wrong)) {
+            answers.push(wrong);
+        }
     }
 
+    // Shuffle answer positions
     answers.sort(() => Math.random() - 0.5);
 
+    // Update all 12 answer buttons
     const buttons = document.querySelectorAll(".quiz-btn");
+
     buttons.forEach((btn, index) => {
         btn.disabled = false;
         btn.textContent = answers[index];
