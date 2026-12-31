@@ -1,208 +1,358 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>KS3 Topic Options</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<button class="back-btn" onclick="goBack()">Back</button>
+    <!-- =============================== -->
+    <!-- BACK BUTTON -->
+    <!-- =============================== -->
 
-<div id="userWelcome" class="welcome-banner" style="text-align:center; width:100%;"></div>
+    <button class="back-btn" onclick="goBack()">
+        Back
+    </button>
 
-<div class="language-selector" style="position:absolute; top:15px; right:110px;">
-    <select id="languageSelect" onchange="changeLanguage(this.value)">
-        <option value="en">English</option>
-        <option value="fr">Français</option>
-        <option value="es">Español</option>
-        <option value="ar">العربية</option>
-    </select>
-</div>
 
-<button id="logoutBtn" class="logout-btn" style="top:15px; right:20px;">Logout</button>
+    <!-- =============================== -->
+    <!-- SESSION MODE BADGE -->
+    <!-- =============================== -->
 
-<div id="ks3Screen" class="menu-screen">
-    <h1 class="menu-title" id="topicTitle">KS3 Topic</h1>
-    <p class="menu-subtitle">Choose an activity:</p>
-    <div id="buttonContainer" class="button-row"></div>
-</div>
+    <div id="sessionBadge" class="session-badge">
+        🏆 SESSION MODE
+    </div>
 
-<!-- USER HEADER -->
-<script type="module" src="./headerUser.js"></script>
 
-<!-- MAIN LOGIC -->
-<script type="module">
-    // Import functions from your modules
-    import { getCurrentUser } from "./userManager.js";
-    import { goBack } from "./navigation.js";
+    <!-- =============================== -->
+    <!-- WELCOME BANNER -->
+    <!-- =============================== -->
 
-    // Make goBack() available globally for the Back button
-    window.goBack = goBack;
+    <div
+        id="userWelcome"
+        class="welcome-banner"
+        style="text-align:center; width:100%;">
+    </div>
 
-    // -----------------------------
-    // TRUE PLAY MODE DETECTION
-    // -----------------------------
-    // Play Mode = when a student is playing without logging in or joining a session
-    const isPlayMode = localStorage.getItem("isPlayMode") === "true";
 
-    // Logged-in user (Google/Microsoft) OR session user
-    const user = getCurrentUser();
+    <!-- =============================== -->
+    <!-- LANGUAGE SELECTOR -->
+    <!-- =============================== -->
 
-    // Session user = someone who joined using a session code
-    const isSessionUser = !!localStorage.getItem("sessionCode");
+    <div
+        class="language-selector"
+        style="position:absolute; top:15px; right:110px;">
 
-    // Leaderboard should show ONLY IF:
-    // - NOT in play mode
-    // - AND user is logged in OR joined a session
-    const showLeaderboard = (!isPlayMode && (user || isSessionUser));
+        <select
+            id="languageSelect"
+            onchange="changeLanguage(this.value)">
 
-    // -----------------------------
-    // URL PARAMS
-    // -----------------------------
-    // Read ?course=KS3&unit=Programming&topic=Data Types from the URL
-    const params = new URLSearchParams(window.location.search);
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="ar">العربية</option>
 
-    let course = params.get("course");
-    let unit   = params.get("unit");
-    let topic  = params.get("topic");
+        </select>
 
-    // Legacy support: older pages used ?category= instead of ?unit=
-    const legacyCategory = params.get("category");
+    </div>
 
-    // If old category system is used, convert it to new format
-    if (!course && legacyCategory) course = "KS3";
-    if (!unit && legacyCategory) unit = legacyCategory;
 
-    // Decode URL text safely
-    course = course ? decodeURIComponent(course) : null;
-    unit   = unit   ? decodeURIComponent(unit)   : null;
-    topic  = topic  ? decodeURIComponent(topic)  : null;
+    <!-- =============================== -->
+    <!-- LOGOUT BUTTON -->
+    <!-- =============================== -->
 
-    // Update page title with the topic name
-    const topicTitleEl = document.getElementById("topicTitle");
-    const container = document.getElementById("buttonContainer");
+    <button
+        id="logoutBtn"
+        class="logout-btn"
+        style="top:15px; right:20px;">
+        Logout
+    </button>
 
-    if (!topic) topicTitleEl.innerText = "No topic selected";
-    else topicTitleEl.innerText = topic;
 
-    // -----------------------------
-    // BUTTON CREATOR
-    // -----------------------------
-    // Creates a normal clickable button
-    function addButton(label, url) {
-        const btn = document.createElement("button");
-        btn.className = "menu-btn";
-        btn.innerText = label;
-        btn.onclick = () => window.location.href = url;
-        container.appendChild(btn);
-    }
+    <!-- =============================== -->
+    <!-- MAIN MENU -->
+    <!-- =============================== -->
 
-        // 🔓 UNLOCKED MATCHING BUTTON
-        function addMatchingButton() {
+    <div id="ks3Screen" class="menu-screen">
+
+        <h1 class="menu-title" id="topicTitle">
+            KS3 Topic
+        </h1>
+
+        <p class="menu-subtitle">
+            Choose an activity:
+        </p>
+
+        <div id="buttonContainer" class="button-row"></div>
+
+    </div>
+
+
+    <!-- =============================== -->
+    <!-- USER HEADER -->
+    <!-- =============================== -->
+
+    <script type="module" src="./headerUser.js"></script>
+
+
+    <!-- =============================== -->
+    <!-- SESSION MODE DETECTION -->
+    <!-- =============================== -->
+
+    <script>
+
+        const isPlayMode =
+            localStorage.getItem("isPlayMode") === "true";
+
+        const sessionCode =
+            localStorage.getItem("sessionCode");
+
+        if (!isPlayMode && sessionCode) {
+            document.body.classList.add("session-mode");
+        }
+
+    </script>
+
+
+    <!-- =============================== -->
+    <!-- MAIN TOPIC LOGIC -->
+    <!-- =============================== -->
+
+    <script type="module">
+
+        import { getCurrentUser } from "./userManager.js";
+        import { goBack } from "./navigation.js";
+
+        // Make Back button available globally
+        window.goBack = goBack;
+
+
+        // ===============================
+        // PLAY MODE AND LEADERBOARD
+        // ===============================
+
+        const isPlayMode =
+            localStorage.getItem("isPlayMode") === "true";
+
+        const user = getCurrentUser();
+
+        const isSessionUser =
+            !!localStorage.getItem("sessionCode");
+
+        // Leaderboard appears only for session users
+        const showLeaderboard =
+            !isPlayMode && isSessionUser && !!user;
+
+
+        // ===============================
+        // URL PARAMETERS
+        // ===============================
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        let course = params.get("course");
+        let unit = params.get("unit");
+        let topic = params.get("topic");
+
+        // Legacy category support
+        const legacyCategory = params.get("category");
+
+        if (!course && legacyCategory) {
+            course = "KS3";
+        }
+
+        if (!unit && legacyCategory) {
+            unit = legacyCategory;
+        }
+
+        // URLSearchParams already decodes values
+        course = course || "KS3";
+        unit = unit || "";
+        topic = topic || "";
+
+
+        // ===============================
+        // PAGE TITLE
+        // ===============================
+
+        const topicTitleEl =
+            document.getElementById("topicTitle");
+
+        const container =
+            document.getElementById("buttonContainer");
+
+        if (!topic) {
+            topicTitleEl.innerText = "No topic selected";
+        } else {
+            topicTitleEl.innerText = topic;
+        }
+
+
+        // ===============================
+        // BUTTON CREATOR
+        // ===============================
+
+        function addButton(label, url) {
+
             const btn = document.createElement("button");
+
             btn.className = "menu-btn";
-            btn.innerText = "Matching Game";
+            btn.innerText = label;
+
             btn.onclick = () => {
-                window.location.href =
-                    `matching-game.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`;
+                window.location.href = url;
             };
+
             container.appendChild(btn);
         }
 
 
+        // ===============================
+        // MATCHING GAME BUTTON
+        // ===============================
 
-    // Lowercase version of topic for easy comparison
-    const t = (topic || "").toLowerCase();
+        function addMatchingButton() {
 
-    // Topics that ONLY have Binary Quiz (no theory, no exam)
-    const binaryTopics = [
-        "binary to denary",
-        "binary to denary (easy)",
-        "denary to binary",
-        "denary to binary (easy)",
-        "binary addition",
-        "binary addition (easy)",
-        "hex to denary",
-        "denary to hex",
-        "ASCII"
-    ];
+            const btn = document.createElement("button");
 
-    // Topics that ONLY have Matching mode (but you locked matching anyway)
-    const matchingOnlyTopics = [
-        "input/output devices",
-        "storage devices"
-    ];
+            btn.className = "menu-btn";
+            btn.innerText = "Matching Game";
 
-    // -----------------------------
-    // TOPIC LOGIC
-    // -----------------------------
-    // CASE 1: Binary topics → Only Binary Quiz + Leaderboard
-    if (binaryTopics.includes(t)) {
+            btn.onclick = () => {
 
-        addButton(
-            "Binary Quiz",
-            `binary-quiz.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
-        );
+                window.location.href =
+                    `matching-game.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`;
 
+            };
 
-        if (showLeaderboard) {
-            addButton(
-                "Leaderboard",
-                `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
-            );
+            container.appendChild(btn);
         }
-    }
 
-    // CASE 2: Matching-only topics → Only Matching (locked) + Leaderboard
-    else if (matchingOnlyTopics.includes(t)) {
 
-        // Matching is locked
-        addMatchingButton();
+        // ===============================
+        // TOPIC CATEGORIES
+        // ===============================
 
-        if (showLeaderboard) {
+        const t = topic.toLowerCase();
+
+        // Binary quiz topics
+        const binaryTopics = [
+            "binary to denary",
+            "binary to denary (easy)",
+            "denary to binary",
+            "denary to binary (easy)",
+            "binary addition",
+            "binary addition (easy)",
+            "hex to denary",
+            "denary to hex",
+            "ascii"
+        ];
+
+        // Matching-only topics
+        const matchingOnlyTopics = [
+            "input/output devices",
+            "storage devices"
+        ];
+
+
+        // ===============================
+        // CASE 1: BINARY QUIZ
+        // ===============================
+
+        if (binaryTopics.includes(t)) {
+
             addButton(
-                "Leaderboard",
-                `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+                "Binary Quiz",
+                `binary-quiz.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
             );
+
+            if (showLeaderboard) {
+
+                addButton(
+                    "Leaderboard",
+                    `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+                );
+
+            }
+
         }
-    }
 
-    // CASE 3: All other topics → Theory + Exam + Matching (locked) + Leaderboard
-    else {
 
-        // Theory Quiz button
-        addButton(
-            "Theory Quiz",
-            `theory-quiz.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
-        );
+        // ===============================
+        // CASE 2: MATCHING-ONLY TOPICS
+        // ===============================
 
-        // Matching still locked
-        addMatchingButton();
+        else if (matchingOnlyTopics.includes(t)) {
 
-        // Exam Mode button
-        addButton(
-            "Exam Mode",
-            `exam-mode.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
-        );
+            addMatchingButton();
 
-        // Leaderboard button (if allowed)
-        if (showLeaderboard) {
+            if (showLeaderboard) {
+
+                addButton(
+                    "Leaderboard",
+                    `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+                );
+
+            }
+
+        }
+
+
+        // ===============================
+        // CASE 3: ALL OTHER TOPICS
+        // ===============================
+
+        else {
+
+            // Theory Quiz
             addButton(
-                "Leaderboard",
-                `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+                "Theory Quiz",
+                `theory-quiz.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
             );
+
+            // Matching Game
+            addMatchingButton();
+
+            // Exam Mode
+            addButton(
+                "Exam Mode",
+                `exam-mode.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+            );
+
+            // Leaderboard
+            if (showLeaderboard) {
+
+                addButton(
+                    "Leaderboard",
+                    `leaderboard.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`
+                );
+
+            }
+
         }
-    }
 
-    // Language dropdown handler
-    function changeLanguage(lang) {
-        alert("Language changed to: " + lang);
-    }
-</script>
+    </script>
 
+
+    <!-- =============================== -->
+    <!-- LANGUAGE SWITCH -->
+    <!-- =============================== -->
+
+    <script>
+
+        function changeLanguage(lang) {
+            alert("Language changed to: " + lang);
+        }
+
+    </script>
 
 </body>
+
 </html>
