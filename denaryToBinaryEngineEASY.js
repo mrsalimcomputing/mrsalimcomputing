@@ -165,8 +165,8 @@ function endEasyQuiz() {
     endAccuracyText.textContent = `Accuracy: ${accuracy.toFixed(0)}%`;
 
     // ⭐ SAVE SCORE FOR LEADERBOARD
-    saveBinaryScore("denary to binary (easy)", "btd_easy", score, accuracy);
-
+    saveBinaryScore("denary to binary (easy)", "dtb_easy", score, accuracy);
+    
     if (endPopup) endPopup.style.display = "flex";
 }
 
