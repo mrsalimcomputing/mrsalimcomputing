@@ -7,10 +7,23 @@
 
     <title>KS3 Topic Options</title>
 
+    <!-- STYLESHEETS -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
 </head>
 
 <body>
+
+    <!-- =============================== -->
+    <!-- ANIMATED SESSION BORDER -->
+    <!-- =============================== -->
+
+    <div
+        id="sessionFrame"
+        class="session-frame"
+        aria-hidden="true">
+    </div>
+
 
     <!-- =============================== -->
     <!-- BACK BUTTON -->
@@ -114,7 +127,9 @@
             localStorage.getItem("sessionCode");
 
         if (!isPlayMode && sessionCode) {
+
             document.body.classList.add("session-mode");
+
         }
 
     </script>

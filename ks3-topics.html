@@ -6,10 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KS3 Subtopics</title>
 
+  <!-- STYLESHEETS -->
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="animations.css" />
 </head>
 
 <body>
+
+  <!-- ANIMATED SESSION BORDER -->
+  <div
+    id="sessionFrame"
+    class="session-frame"
+    aria-hidden="true">
+  </div>
 
   <!-- BACK BUTTON -->
   <button class="back-btn" onclick="goBack()">Back</button>
@@ -262,14 +271,16 @@
 
   </script>
 
-  <!-- DETECT SESSION MODE -->
+  <!-- DETECT CLASSROOM SESSION MODE -->
   <script>
 
-    const isSessionMode =
-      localStorage.getItem("sessionCode") &&
-      localStorage.getItem("isPlayMode") !== "true";
+    const sessionCode =
+      localStorage.getItem("sessionCode");
 
-    if (isSessionMode) {
+    const isPlayMode =
+      localStorage.getItem("isPlayMode") === "true";
+
+    if (sessionCode && !isPlayMode) {
       document.body.classList.add("session-mode");
     }
 
