@@ -1,81 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Binary Quiz</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* VIEW LEADERBOARD BUTTON */
+
+        #viewBinaryLeaderboardBtn {
+            display: none;
+
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px 18px;
+
+            background: #34D399;
+            color: #0F172A;
+
+            border: 2px solid #0F172A;
+            border-radius: 6px;
+
+            font-size: 1rem;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            box-shadow: 4px 4px 0 #0F172A;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        #viewBinaryLeaderboardBtn:hover {
+            background: #0891B2;
+            color: #ECFEFF;
+
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #0F172A;
+        }
+
+        #viewBinaryLeaderboardBtn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #0F172A;
+        }
+    </style>
+
 </head>
 
 <body>
 
     <!-- ========================= -->
-    <!-- BINARY QUIZ RULES POPUP  -->
+    <!-- BINARY QUIZ RULES POPUP -->
     <!-- ========================= -->
+
     <div id="binaryRulesPopup" class="popup-overlay">
+
         <div class="popup-box">
+
             <h2>Instructions</h2>
-            <p> You will be shown a Binary/ASCII style question. Select the correct answer from the options</p>
+
+            <p>
+                You will be shown a Binary/Hex style question.
+                Select the correct answer from the options.
+            </p>
 
             <div class="popup-buttons">
-                <button class="menu-back-btn" onclick="window.location.href='home.html'">Menu</button>
-                <button id="startBinaryBtn" class="menu-back-btn">Play</button>
+
+                <button
+                    class="menu-back-btn"
+                    onclick="window.location.href='home.html'">
+                    Menu
+                </button>
+
+                <button
+                    id="startBinaryBtn"
+                    class="menu-back-btn">
+                    Play
+                </button>
+
             </div>
+
         </div>
+
     </div>
 
+
     <!-- ========================= -->
-    <!-- BINARY QUIZ END POPUP    -->
+    <!-- BINARY QUIZ END POPUP -->
     <!-- ========================= -->
-    <div id="binaryEndPopup" class="popup-overlay" style="display:none;">
+
+    <div
+        id="binaryEndPopup"
+        class="popup-overlay"
+        style="display:none;">
+
         <div class="popup-box">
-            <h2 id="binaryEndScore">Final Score: 0</h2>
+
+            <h2 id="binaryEndScore">
+                Final Score: 0
+            </h2>
+
             <p id="binaryEndAccuracy"></p>
 
+            <!-- ORIGINAL BUTTONS -->
+
             <div class="popup-buttons">
-                <button class="menu-back-btn" onclick="window.location.href='home.html'">Menu</button>
-                <button id="playAgainBinaryBtn" class="menu-back-btn">Play Again</button>
+
+                <button
+                    class="menu-back-btn"
+                    onclick="window.location.href='home.html'">
+                    Menu
+                </button>
+
+                <button
+                    id="playAgainBinaryBtn"
+                    class="menu-back-btn">
+                    Play Again
+                </button>
+
             </div>
+
+
+            <!-- NEW SESSION LEADERBOARD BUTTON -->
+
+            <button
+                id="viewBinaryLeaderboardBtn"
+                type="button">
+                🏆 View Leaderboard
+            </button>
+
         </div>
+
     </div>
 
+
     <!-- ========================= -->
-    <!-- BINARY QUIZ SCREEN       -->
+    <!-- BINARY QUIZ SCREEN -->
     <!-- ========================= -->
-    <div id="gameScreen" class="screen" style="display:none;">
+
+    <div
+        id="gameScreen"
+        class="screen"
+        style="display:none;">
 
         <div class="game-container">
 
-            <!-- ⭐ FULL-WIDTH BLUE TOP BAR -->
+            <!-- TOP BAR -->
+
             <header class="top-bar">
 
-                <div class="score">Score: <span id="score">0</span></div>
+                <div class="score">
+                    Score:
+                    <span id="score">0</span>
+                </div>
 
-                <span class="top-info">Question: <span id="questionCount">0</span></span>
-                <span class="top-info">Accuracy: <span id="accuracy">0%</span></span>
+                <span class="top-info">
+                    Question:
+                    <span id="questionCount">0</span>
+                </span>
 
-                <button id="binaryQuitBtn" class="quit-btn-top">Quit</button>
+                <span class="top-info">
+                    Accuracy:
+                    <span id="accuracy">0%</span>
+                </span>
 
-                <div class="timer">Time: <span id="time">60</span>s</div>
+                <button
+                    id="binaryQuitBtn"
+                    class="quit-btn-top">
+                    Quit
+                </button>
+
+                <div class="timer">
+                    Time:
+                    <span id="time">60</span>s
+                </div>
+
             </header>
+
 
             <main>
 
-                <!-- ⭐ FULL-WIDTH QUESTION BOX -->
-                <div class="question-box" id="questionBox">Loading question...</div>
+                <!-- QUESTION BOX -->
 
-                <!-- ⭐ 12 LARGE ANSWER BUTTONS -->
+                <div
+                    class="question-box"
+                    id="questionBox">
+                    Loading question...
+                </div>
+
+
+                <!-- 12 ANSWER BUTTONS -->
+
                 <div class="quiz-grid">
+
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
+
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
+
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
                     <button class="quiz-btn"></button>
+
                 </div>
 
             </main>
@@ -84,92 +223,286 @@
 
     </div>
 
-<script type="module">
-    import { startBinaryQuiz, showBinaryRules } from "./binaryEngine.js";
-    import { startDenaryToBinaryQuiz, showDenaryToBinaryRules } from "./denaryToBinaryEngine.js";
-    import { startBinaryAdditionQuiz, showBinaryAdditionRules } from "./binaryAdditionEngine.js";
 
-    import { startBinaryEasyQuiz, showBinaryEasyRules } from "./binaryEngineEASY.js";
-    import { startDenaryToBinaryEasyQuiz, showDenaryToBinaryEasyRules } from "./denaryToBinaryEngineEASY.js";
-    import { startBinaryAdditionEasyQuiz, showBinaryAdditionEasyRules } from "./binaryAdditionEngineEASY.js";
+    <!-- ========================= -->
+    <!-- BINARY QUIZ JAVASCRIPT -->
+    <!-- ========================= -->
 
-    /* ⭐ NEW IMPORTS */
-    import { startHexBinaryQuiz, showHexBinaryRules } from "./hexToBinary.js";
-    import { startBinaryHexQuiz, showBinaryHexRules } from "./binaryToHex.js";
+    <script type="module">
 
-    const params = new URLSearchParams(window.location.search);
-    const rawTopic = decodeURIComponent(params.get("topic") || "");
-    const t = rawTopic.toLowerCase();
+        import {
+            startBinaryQuiz,
+            showBinaryRules
+        } from "./binaryEngine.js";
 
-    const startBtn = document.getElementById("startBinaryBtn");
-    const playAgainBtn = document.getElementById("playAgainBinaryBtn");
+        import {
+            startDenaryToBinaryQuiz,
+            showDenaryToBinaryRules
+        } from "./denaryToBinaryEngine.js";
 
-    let startFunction = null;
-    let showRulesFunction = null;
-
-    // ============================
-    // EASY MODES FIRST
-    // ============================
-    if (t.includes("binary to denary") && t.includes("easy")) {
-        startFunction = startBinaryEasyQuiz;
-        showRulesFunction = showBinaryEasyRules;
-    }
-    else if (t.includes("denary to binary") && t.includes("easy")) {
-        startFunction = startDenaryToBinaryEasyQuiz;
-        showRulesFunction = showDenaryToBinaryEasyRules;
-    }
-    else if (t.includes("binary addition") && t.includes("easy")) {
-        startFunction = startBinaryAdditionEasyQuiz;
-        showRulesFunction = showBinaryAdditionEasyRules;
-    }
-
-    // ============================
-    // HARD MODES
-    // ============================
-    else if (t.includes("binary to denary")) {
-        startFunction = startBinaryQuiz;
-        showRulesFunction = showBinaryRules;
-    }
-    else if (t.includes("denary to binary")) {
-        startFunction = startDenaryToBinaryQuiz;
-        showRulesFunction = showDenaryToBinaryRules;
-    }
-    else if (t.includes("binary addition")) {
-        startFunction = startBinaryAdditionQuiz;
-        showRulesFunction = showBinaryAdditionRules;
-    }
-
-    // ============================
-    // ⭐ NEW MODES (HEX)
-    // ============================
-    else if (t.includes("hex to denary")) {
-        startFunction = startHexBinaryQuiz;
-        showRulesFunction = showHexBinaryRules;
-    }
-    else if (t.includes("denary to hex")) {
-        startFunction = startBinaryHexQuiz;
-        showRulesFunction = showBinaryHexRules;
-    }
-
-    // ============================
-    // FALLBACK
-    // ============================
-    else {
-        startFunction = startBinaryQuiz;
-        showRulesFunction = showBinaryRules;
-    }
-
-    // Show rules for the chosen mode
-    showRulesFunction();
-
-    // Wire both buttons to the same start function
-    startBtn.onclick = () => startFunction();
-    playAgainBtn.onclick = () => startFunction();
-</script>
+        import {
+            startBinaryAdditionQuiz,
+            showBinaryAdditionRules
+        } from "./binaryAdditionEngine.js";
 
 
+        // EASY MODES
+
+        import {
+            startBinaryEasyQuiz,
+            showBinaryEasyRules
+        } from "./binaryEngineEASY.js";
+
+        import {
+            startDenaryToBinaryEasyQuiz,
+            showDenaryToBinaryEasyRules
+        } from "./denaryToBinaryEngineEASY.js";
+
+        import {
+            startBinaryAdditionEasyQuiz,
+            showBinaryAdditionEasyRules
+        } from "./binaryAdditionEngineEASY.js";
 
 
+        // HEX MODES
+
+        import {
+            startHexBinaryQuiz,
+            showHexBinaryRules
+        } from "./hexToBinary.js";
+
+        import {
+            startBinaryHexQuiz,
+            showBinaryHexRules
+        } from "./binaryToHex.js";
+
+
+        // ============================
+        // URL PARAMETERS
+        // ============================
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const rawTopic =
+            params.get("topic") || "";
+
+        const t = rawTopic.toLowerCase();
+
+
+        // ============================
+        // BUTTON ELEMENTS
+        // ============================
+
+        const startBtn =
+            document.getElementById("startBinaryBtn");
+
+        const playAgainBtn =
+            document.getElementById("playAgainBinaryBtn");
+
+        const leaderboardBtn =
+            document.getElementById("viewBinaryLeaderboardBtn");
+
+
+        // ============================
+        // SESSION MODE DETECTION
+        // ============================
+
+        const sessionCode =
+            localStorage.getItem("sessionCode");
+
+        const isPlayMode =
+            localStorage.getItem("isPlayMode") === "true";
+
+        const deviceID =
+            localStorage.getItem("deviceID");
+
+        const isSessionMode =
+            !!sessionCode &&
+            !!deviceID &&
+            !isPlayMode;
+
+
+        // Only display leaderboard button
+        // when student is in session mode
+
+        if (isSessionMode) {
+
+            leaderboardBtn.style.display = "block";
+
+        }
+
+
+        // ============================
+        // VIEW CURRENT TOPIC LEADERBOARD
+        // ============================
+
+        leaderboardBtn.onclick = () => {
+
+            if (!isSessionMode) {
+                return;
+            }
+
+            // Preserve current topic and course details
+
+            const leaderboardParams =
+                new URLSearchParams();
+
+            const course =
+                params.get("course") || "KS3";
+
+            const unit =
+                params.get("unit") || "";
+
+            leaderboardParams.set(
+                "course",
+                course
+            );
+
+            leaderboardParams.set(
+                "unit",
+                unit
+            );
+
+            leaderboardParams.set(
+                "topic",
+                rawTopic
+            );
+
+            // Open leaderboard for this exact topic
+
+            window.location.href =
+                `leaderboard.html?${leaderboardParams.toString()}`;
+
+        };
+
+
+        // ============================
+        // QUIZ MODE SELECTION
+        // ============================
+
+        let startFunction = null;
+        let showRulesFunction = null;
+
+
+        // ============================
+        // EASY MODES FIRST
+        // ============================
+
+        if (
+            t.includes("binary to denary") &&
+            t.includes("easy")
+        ) {
+
+            startFunction = startBinaryEasyQuiz;
+            showRulesFunction = showBinaryEasyRules;
+
+        }
+
+        else if (
+            t.includes("denary to binary") &&
+            t.includes("easy")
+        ) {
+
+            startFunction = startDenaryToBinaryEasyQuiz;
+            showRulesFunction = showDenaryToBinaryEasyRules;
+
+        }
+
+        else if (
+            t.includes("binary addition") &&
+            t.includes("easy")
+        ) {
+
+            startFunction = startBinaryAdditionEasyQuiz;
+            showRulesFunction = showBinaryAdditionEasyRules;
+
+        }
+
+
+        // ============================
+        // HARD MODES
+        // ============================
+
+        else if (t.includes("binary to denary")) {
+
+            startFunction = startBinaryQuiz;
+            showRulesFunction = showBinaryRules;
+
+        }
+
+        else if (t.includes("denary to binary")) {
+
+            startFunction = startDenaryToBinaryQuiz;
+            showRulesFunction = showDenaryToBinaryRules;
+
+        }
+
+        else if (t.includes("binary addition")) {
+
+            startFunction = startBinaryAdditionQuiz;
+            showRulesFunction = showBinaryAdditionRules;
+
+        }
+
+
+        // ============================
+        // HEX MODES
+        // ============================
+
+        else if (t.includes("hex to denary")) {
+
+            startFunction = startHexBinaryQuiz;
+            showRulesFunction = showHexBinaryRules;
+
+        }
+
+        else if (t.includes("denary to hex")) {
+
+            startFunction = startBinaryHexQuiz;
+            showRulesFunction = showBinaryHexRules;
+
+        }
+
+
+        // ============================
+        // FALLBACK
+        // ============================
+
+        else {
+
+            startFunction = startBinaryQuiz;
+            showRulesFunction = showBinaryRules;
+
+        }
+
+
+        // ============================
+        // SHOW RULES
+        // ============================
+
+        showRulesFunction();
+
+
+        // ============================
+        // START AND PLAY AGAIN
+        // ============================
+
+        startBtn.onclick = () => {
+
+            startFunction();
+
+        };
+
+        playAgainBtn.onclick = () => {
+
+            startFunction();
+
+        };
+
+    </script>
 
 </body>
+
+</html>
 
