@@ -1013,6 +1013,56 @@ body.session-mode:has(#ks3Screen) .session-badge {
 }
 
 /* ============================================================
+   LEADERBOARD HEADER: COMPACT TITLE + SESSION NICKNAME
+   Only affects leaderboard pages, not other site headings.
+   ============================================================ */
+
+.leaderboard-header {
+    background: #0891B2;
+    border-bottom: 3px solid #0F172A;
+    box-shadow: 0 4px 0 #0F172A;
+    padding: 14px 105px 16px;
+    text-align: center;
+}
+
+body .leaderboard-header h1#leaderboardTitle {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    color: #ECFEFF;
+    font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+    line-height: 1.25;
+    letter-spacing: 0.2px;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-identity {
+    color: #ECFEFF;
+    margin: 7px 0 0;
+    font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.leaderboard-identity strong {
+    color: #000000;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-identity[hidden] {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .leaderboard-header {
+        padding: 74px 15px 14px;
+    }
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 900px) {
