@@ -1,5 +1,5 @@
-import { hideAllScreens } from "../navigation.js";
-import { saveBinaryScore } from "../saveBinaryScore.js";
+import { hideAllScreens } from "./navigation.js";
+import { saveBinaryScore } from "./saveBinaryScore.js";
 
 // ===============================
 // BINARY ADDITION QUIZ ENGINE (ACCURACY SYSTEM)
@@ -11,6 +11,7 @@ let correctAnswer = null;
 let timerInterval = null;
 let lockInput = false;
 
+let correctAnswers = 0;
 let questionsAttempted = 0;
 let accuracy = 0;
 
@@ -62,6 +63,7 @@ export function startBinaryAdditionQuiz() {
     timeLeft = 60;
     lockInput = false;
 
+    correctAnswers = 0;
     questionsAttempted = 0;
     accuracy = 0;
     updateStatsBar();
@@ -147,6 +149,7 @@ function checkAnswer(selected) {
     questionsAttempted++;
 
     if (isCorrect) {
+        correctAnswers++;
         score += 1;
         flashCorrect();
     } else {
@@ -154,7 +157,7 @@ function checkAnswer(selected) {
         flashWrong();
     }
 
-    accuracy = (score / questionsAttempted) * 100;
+    accuracy = (correctAnswers / questionsAttempted) * 100;
 
     updateStatsBar();
 
@@ -179,7 +182,7 @@ function flashWrong() {
 // ===============================
 // END QUIZ
 // ===============================
-function endQuiz() {
+async function endQuiz() {
 
     clearInterval(timerInterval);
 
@@ -190,7 +193,14 @@ function endQuiz() {
     endAccuracyText.textContent = `Accuracy: ${accuracy.toFixed(0)}%`;
 
     // ⭐ SAVE SCORE FOR LEADERBOARD
-    saveBinaryScore("binary addition", "ba", score, accuracy);
+    if (endPopup) endPopup.style.display = "flex";
+    try {
+        const result = await saveBinaryScore("binary addition", "ba", score, accuracy);
+        console.log("Score save result:", result);
+    } catch (error) {
+        console.error("Score could not be saved:", error);
+        alert("Your score could not be saved. Please check your connection.");
+    }
 
     endPopup.style.display = "flex";
 }
@@ -212,5 +222,8 @@ if (quitBtn) {
         window.history.back();
     };
 }
+
+
+
 
 
