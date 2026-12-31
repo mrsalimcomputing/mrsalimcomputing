@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,30 +10,57 @@
 </head>
 
 <body>
+
   <!-- BACK BUTTON -->
   <button class="back-btn" onclick="goBack()">Back</button>
 
+  <!-- SESSION MODE BADGE -->
+  <div id="sessionBadge" class="session-badge">
+    🏆 SESSION MODE
+  </div>
+
   <!-- WELCOME -->
-  <div id="userWelcome" class="welcome-banner" style="text-align:center; width:100%;"></div>
+  <div
+    id="userWelcome"
+    class="welcome-banner"
+    style="text-align:center; width:100%;">
+  </div>
 
   <!-- LANGUAGE -->
-  <div class="language-selector" style="position:absolute; top:15px; right:110px;">
+  <div
+    class="language-selector"
+    style="position:absolute; top:15px; right:110px;">
+
     <select id="languageSelect" onchange="changeLanguage(this.value)">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="es">Español</option>
       <option value="ar">العربية</option>
     </select>
+
   </div>
 
   <!-- LOGOUT -->
-  <button id="logoutBtn" class="logout-btn" style="top:15px; right:20px;">Logout</button>
+  <button
+    id="logoutBtn"
+    class="logout-btn"
+    style="top:15px; right:20px;">
+    Logout
+  </button>
 
   <!-- MAIN -->
   <div id="ks3Screen" class="menu-screen">
-    <h1 class="menu-title" id="categoryTitle">KS3 Subtopics</h1>
-    <p class="menu-subtitle">Choose a Topic:</p>
+
+    <h1 class="menu-title" id="categoryTitle">
+      KS3 Subtopics
+    </h1>
+
+    <p class="menu-subtitle">
+      Choose a Topic:
+    </p>
+
     <div id="topicButtons" class="button-row"></div>
+
   </div>
 
   <!-- USER HEADER -->
@@ -40,18 +68,25 @@
 
   <!-- KS3 TOPICS LOGIC -->
   <script type="module">
+
     import { ks3Topics } from "./ks3Topics.js";
 
     console.log("🔵 KS3 Topics page loaded");
 
     const params = new URLSearchParams(window.location.search);
-    const courseParam   = params.get("course");
-    const unitParam     = params.get("unit");
-    const categoryParam = params.get("category"); // legacy support
 
-    // Prefer `unit`, fallback to `category`
-    const unit = decodeURIComponent(unitParam || categoryParam || "");
-    const course = decodeURIComponent(courseParam || "KS3");
+    const courseParam = params.get("course");
+    const unitParam = params.get("unit");
+    const categoryParam = params.get("category");
+
+    // Prefer unit, fallback to category
+    const unit = decodeURIComponent(
+      unitParam || categoryParam || ""
+    );
+
+    const course = decodeURIComponent(
+      courseParam || "KS3"
+    );
 
     console.log("📄 URL Params:", Object.fromEntries(params.entries()));
     console.log("🧩 Resolved course:", course);
@@ -61,153 +96,193 @@
     const title = document.getElementById("categoryTitle");
     const container = document.getElementById("topicButtons");
 
+    // UNLOCKED TOPICS
+    const unlockedTopics = [
+
+      // Laws & Regulations
+      "Health and Safety Act",
+      "Computer Misuse Act",
+      "Data Protection Act",
+
+      // Digital Artefacts & Design
+      "Copyright and Licensing Basics",
+
+      // Spreadsheets
+      "Data Analysis",
+      "Formulas",
+      "Functions",
+
+      // Algorithms & Flowcharts
+      "Algorithms",
+      "Flowcharts",
+      "Sorting Algorithm (Bubble Sort)",
+      "Sorting Algorithm (Insertion Sort)",
+      "Searching Algorithm (Linear Search)",
+      "Searching Algorithm (Binary Search)",
+      "Comparing Algorithm Efficiency",
+
+      // Computational Thinking
+      "Decomposition",
+      "Abstraction",
+      "Pattern Recognition",
+      "Algorithmic Thinking",
+
+      // Programming
+      "State the Output (If/Else)",
+      "State the Output (For Loop)",
+      "State the Output (While Loop)",
+      "Scratch",
+      "Data Types",
+      "Variables and Values",
+      "Lists / Arrays",
+      "Debugging and Syntax",
+      "Maths / Arithmetic",
+      "Sequence, Selection, Iteration",
+
+      // Developing for the Web
+      "HTML",
+      "CSS",
+      "JavaScript",
+
+      // CyberSecurity + Online Safety
+      "DoS",
+      "DDoS",
+      "Hacking",
+      "Script Kiddies",
+      "Password Strength",
+      "Types of Malware",
+      "Phishing",
+      "Cyberbullying & Online Conduct",
+      "LAN and WAN",
+      "Emails (CC, BCC, Subject Line)",
+      "Using Computers Safely and Responsibly",
+
+      // Computer Systems
+      "Hardware Components",
+      "Input/Output Devices",
+      "Software (System vs Application)",
+      "Storage Devices",
+      "Hardware and Software Devices (Easy)",
+      "CPU Components & Their Functions",
+      "Characteristics of a CPU",
+      "Types of User Interfaces",
+
+      // Operating Systems
+      "OS User Interface",
+      "OS Memory Management",
+      "OS Multi‑Tasking",
+      "OS Peripheral Management",
+      "OS User & File Management",
+
+      // Boolean Logic & Binary
+      "binary to denary",
+      "binary to denary (easy)",
+      "denary to binary",
+      "denary to binary (easy)",
+      "logic gates (AND, OR, NOT)",
+      "binary addition",
+      "binary addition (easy)",
+      "hex to denary",
+      "denary to hex",
+      "ASCII",
+
+      // Networks
+      "Network Devices (Router, Switch, WAP)",
+      "LAN and WAN",
+      "Network Topologies",
+      "Wired and Wireless Networks",
+      "Internet, Web and Cloud",
+      "IP Addresses",
+      "MAC Addresses",
+      "Network Protocols",
+      "Bandwidth and Types of Cables",
+      "Cloud Computing"
+
+    ];
+
     if (!unit || !ks3Topics[unit]) {
+
       console.warn("⚠ Missing or invalid unit:", unit);
+
       title.innerText = "No unit selected";
-      container.innerHTML = "<p style='color:#ccc;'>Please go back and select a valid KS3 unit.</p>";
+
+      container.innerHTML =
+        "<p style='color:#ccc;'>Please go back and select a valid KS3 unit.</p>";
+
     } else {
+
       title.innerText = unit;
+
       const topics = ks3Topics[unit];
 
       topics.forEach(topic => {
+
         const btn = document.createElement("button");
+
         btn.className = "menu-btn";
         btn.innerText = topic;
 
+        if (unlockedTopics.includes(topic)) {
 
-    const unlockedTopics = [
-        // Laws & Regulations
-        "Health and Safety Act",
-        "Computer Misuse Act",
-        "Data Protection Act",
+          btn.onclick = () => {
 
-        // Digital Artefacts & Design
-        "Copyright and Licensing Basics",
-
-        // Spreadsheets
-        "Data Analysis",
-        "Formulas",
-        "Functions",
-
-        // Algorithms & Flowcharts
-        "Algorithms",
-        "Flowcharts",
-        "Sorting Algorithm (Bubble Sort)",
-        "Sorting Algorithm (Insertion Sort)",
-        "Searching Algorithm (Linear Search)",
-        "Searching Algorithm (Binary Search)",
-        "Comparing Algorithm Efficiency",
-
-        // Computational Thinking
-        "Decomposition",
-        "Abstraction",
-        "Pattern Recognition",
-        "Algorithmic Thinking",
-
-        // Programming
-        "State the Output (If/Else)",
-        "State the Output (For Loop)",
-        "State the Output (While Loop)",
-        "Scratch",
-        "Data Types",
-        "Variables and Values",
-        "Lists / Arrays",
-        "Debugging and Syntax",
-        "Maths / Arithmetic",
-        "Sequence, Selection, Iteration",
-
-        // Developing for the Web
-        "HTML",
-        "CSS",
-        "JavaScript",
-
-        // CyberSecurity + Online Safety
-        "DoS",
-        "DDoS",
-        "Hacking",
-        "Script Kiddies",
-        "Password Strength",
-        "Types of Malware",
-        "Phishing",
-        "Cyberbullying & Online Conduct",
-        "LAN and WAN",
-        "Emails (CC, BCC, Subject Line)",
-        "Using Computers Safely and Responsibly",
-
-        // Computer Systems
-        "Hardware Components",
-        "Input/Output Devices",
-        "Software (System vs Application)",
-        "Storage Devices",
-        "Hardware and Software Devices (Easy)",
-        "CPU Components & Their Functions",
-        "Characteristics of a CPU",
-        "Types of User Interfaces",
-
-        //Operating Systems
-        "OS User Interface",
-        "OS Memory Management",
-        "OS Multi‑Tasking",
-        "OS Peripheral Management",
-        "OS User & File Management",
-
-        // Boolean Logic & Binary
-        "binary to denary",
-        "binary to denary (easy)",
-        "denary to binary",
-        "denary to binary (easy)",
-        "logic gates (AND, OR, NOT)",
-        "binary addition",
-        "binary addition (easy)",
-        "hex to denary",
-        "denary to hex",
-        "ASCII",
-
-        // Networks
-        "Network Devices (Router, Switch, WAP)",
-        "LAN and WAN",
-        "Network Topologies",
-        "Wired and Wireless Networks",
-        "Internet, Web and Cloud",
-        "IP Addresses",
-        "MAC Addresses",
-        "Network Protocols",
-        "Bandwidth and Types of Cables",
-        "Cloud Computing"
-    ];
-
-
-    if (unlockedTopics.includes(topic)) {
-        // 🔓 Unlocked — clickable
-        btn.onclick = () => {
             console.log(`➡️ KS3 → topic options for: ${topic}`);
-            window.location.href =
-                `ks3-topic-options.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`;
-        };
-    } else {
-        // 🔒 Locked
-        btn.classList.add("locked");
-        btn.innerHTML = `${topic} <span style="font-weight:700;">🔒</span>`;
-        btn.onclick = () => alert(`${topic} is locked — Coming Soon!`);
-    }
 
+            window.location.href =
+              `ks3-topic-options.html?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}&topic=${encodeURIComponent(topic)}`;
+
+          };
+
+        } else {
+
+          btn.classList.add("locked");
+
+          btn.innerHTML =
+            `${topic} <span style="font-weight:700;">🔒</span>`;
+
+          btn.onclick = () =>
+            alert(`${topic} is locked — Coming Soon!`);
+
+        }
 
         container.appendChild(btn);
+
       });
+
     }
+
+  </script>
+
+  <!-- LANGUAGE SWITCH -->
+  <script>
 
     function changeLanguage(lang) {
       alert("Language changed to: " + lang);
     }
+
   </script>
 
-  <!-- WIRE KS3 BACK BUTTON TO navigation.js -->
-  <script type="module">
-    import { goBack as goBackKS3 } from "./navigation.js";
-    window.goBack = goBackKS3;
+  <!-- DETECT SESSION MODE -->
+  <script>
+
+    const isSessionMode =
+      localStorage.getItem("sessionCode") &&
+      localStorage.getItem("isPlayMode") !== "true";
+
+    if (isSessionMode) {
+      document.body.classList.add("session-mode");
+    }
+
   </script>
+
+  <!-- BACK BUTTON NAVIGATION -->
+  <script type="module">
+
+    import { goBack as goBackKS3 } from "./navigation.js";
+
+    window.goBack = goBackKS3;
+
+  </script>
+
 </body>
 </html>
-
-
-
