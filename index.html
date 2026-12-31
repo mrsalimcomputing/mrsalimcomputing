@@ -2,299 +2,528 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEO -->
+    <title>Learn With Mr Salim | Computing & ICT Learning</title>
 
-  <!-- SEO -->
-  <title>Learn With Mr Salim | Computing & ICT Learning</title>
+    <meta
+        name="description"
+        content="Learn With Mr Salim is an interactive Computing and ICT learning website with quizzes, activities and classroom resources for students."
+    />
 
-  <meta
-    name="description"
-    content="Learn With Mr Salim is an interactive Computing and ICT learning website with quizzes, activities and classroom resources for students."
-  />
+    <meta name="robots" content="index, follow" />
 
-  <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://learnwithmrsalim.co.uk/" />
 
-  <link rel="canonical" href="https://learnwithmrsalim.co.uk/" />
+    <!-- EXISTING CSS -->
+    <link rel="stylesheet" href="style.css" />
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="style.css" />
+    <!-- HOMEPAGE-ONLY STYLING -->
+    <style>
+
+        /* =====================================
+           HOMEPAGE BUTTON SIZES
+           ===================================== */
+
+        body:has(#playBtn) .button-column {
+            width: 210px !important;
+            max-width: 85% !important;
+
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+
+            gap: 12px;
+            margin: 0 auto;
+        }
+
+        body:has(#playBtn) .button-column .menu-btn {
+            width: 100% !important;
+            min-height: 46px !important;
+
+            padding: 10px !important;
+            margin-bottom: 0 !important;
+
+            font-size: 0.9rem !important;
+        }
+
+
+        /* =====================================
+           YOUTUBE BUTTON
+           ===================================== */
+
+        #youtubeBtn {
+            background: #dc2626;
+            color: white;
+
+            border: 2px solid #0F172A;
+            border-radius: 6px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            box-shadow: 4px 4px 0 #0F172A;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        #youtubeBtn:hover {
+            background: #ef4444;
+            color: white;
+
+            transform: translate(-2px, -2px);
+        }
+
+
+        /* =====================================
+           BOTTOM CREDITS BAR
+           ===================================== */
+
+        .credits-bar {
+            position: fixed;
+
+            bottom: 0;
+            left: 0;
+
+            width: 100%;
+            height: 55px;
+
+            background: #991b1b;
+
+            border-top: 3px solid #ef4444;
+
+            display: flex;
+            align-items: center;
+
+            overflow: hidden;
+
+            z-index: 1000;
+        }
+
+
+        /* =====================================
+           MOVING CREDITS TEXT
+           ===================================== */
+
+        .credits-text {
+            display: inline-block;
+
+            width: max-content;
+            flex-shrink: 0;
+
+            white-space: nowrap;
+
+            font-size: 0.95rem;
+            font-weight: 700;
+
+            color: #ffffff;
+
+            animation: creditsScroll 25s linear infinite;
+
+            will-change: transform;
+        }
+
+
+        /* =====================================
+           DEPARTMENT COLOURS
+           ===================================== */
+
+        .credit-amsi {
+            color: #ff6b6b;
+            font-weight: 900;
+        }
+
+        .credit-lpgs {
+            color: #ff9ff3;
+            font-weight: 900;
+        }
+
+        .credit-hlaw {
+            color: #60a5fa;
+            font-weight: 900;
+        }
+
+        .credit-sta {
+            color: #4ade80;
+            font-weight: 900;
+        }
+
+
+        /* =====================================
+           CONTINUOUS SCROLLING ANIMATION
+           ===================================== */
+
+        @keyframes creditsScroll {
+
+            from {
+                transform: translateX(100vw);
+            }
+
+            to {
+                transform: translateX(-100%);
+            }
+
+        }
+
+
+        /* =====================================
+           KEEP CONTENT ABOVE CREDITS
+           ===================================== */
+
+        body:has(#playBtn) {
+            padding-bottom: 70px;
+        }
+
+
+        /* =====================================
+           MOBILE RESPONSIVENESS
+           ===================================== */
+
+        @media (max-width: 700px) {
+
+            body:has(#playBtn) .button-column {
+                width: 200px !important;
+            }
+
+            body:has(#playBtn) .menu-title {
+                font-size: 2.4rem;
+                text-align: center;
+            }
+
+            body:has(#playBtn) .menu-subtitle {
+                font-size: 1rem;
+                text-align: center;
+                padding: 0 15px;
+            }
+
+            .credits-bar {
+                height: 48px;
+            }
+
+            .credits-text {
+                font-size: 0.8rem;
+            }
+
+        }
+
+
+        /* =====================================
+           ACCESSIBILITY
+           ===================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .credits-text {
+                animation: none;
+                transform: none;
+            }
+
+            .credits-bar {
+                overflow-x: auto;
+            }
+
+        }
+
+    </style>
+
 </head>
+
 
 <body>
 
-  <div class="menu-screen">
+    <!-- =====================================
+         MAIN WEBSITE MENU
+         ===================================== -->
 
-    <!-- MAIN WEBSITE HEADING -->
-    <h1 class="menu-title">Learn With Mr Salim</h1>
+    <div class="menu-screen">
 
-    <p class="menu-subtitle">BETA - Choose how you want to play V31.12</p>
+        <h1 class="menu-title">
+            Learn With Mr Salim
+        </h1>
 
-    <div class="button-column">
-
-      <!-- 🎮 PLAY WITHOUT LOGIN -->
-      <button
-        id="playBtn"
-        class="menu-btn guest-btn"
-      >
-        Play
-      </button>
-
-      <!-- ⭐ JOIN WITH CODE BUTTON -->
-      <button
-        id="joinCodeBtn"
-        class="menu-btn join-btn"
-      >
-        Join with Code
-      </button>
-
-    </div>
-  </div>
+        <p class="menu-subtitle">
+            BETA - Choose how you want to play V31.12
+        </p>
 
 
-  <!-- ⭐ JOIN WITH CODE POPUP -->
-  <div
-    id="joinCodePopup"
-    class="popup-overlay"
-    style="display:none;"
-  >
+        <div class="button-column">
 
-    <div class="popup-box">
+            <!-- PLAY -->
 
-      <h2>Enter Session Code</h2>
+            <button
+                id="playBtn"
+                class="menu-btn guest-btn"
+                type="button">
+                Play
+            </button>
 
-      <input
-        id="sessionCodeInput"
-        type="text"
-        placeholder="Enter code..."
-        class="code-input"
-      />
 
-      <button
-        id="submitCodeBtn"
-        class="menu-btn"
-      >
-        Join
-      </button>
+            <!-- JOIN WITH CODE -->
 
-      <button
-        id="closeCodePopup"
-        class="menu-back-btn"
-      >
-        Cancel
-      </button>
+            <button
+                id="joinCodeBtn"
+                class="menu-btn join-btn"
+                type="button">
+                Join with Code
+            </button>
+
+
+            <!-- YOUTUBE CHANNEL -->
+
+            <button
+                id="youtubeBtn"
+                class="menu-btn"
+                type="button">
+                ▶ YouTube Channel
+            </button>
+
+        </div>
 
     </div>
-  </div>
 
 
-  <!-- 🔒 GOOGLE LOCKED POPUP -->
-  <div
-    id="googleLockedPopup"
-    class="popup-overlay"
-    style="display:none;"
-  >
 
-    <div class="popup-box">
+    <!-- =====================================
+         JOIN WITH CODE POPUP
+         ===================================== -->
 
-      <h2>Google Sign-In Unavailable</h2>
+    <div
+        id="joinCodePopup"
+        class="popup-overlay"
+        style="display:none;">
 
-      <p>
-        This login option is currently locked.
-        Please use Play or Join with Code.
-      </p>
+        <div class="popup-box">
 
-      <button
-        id="closeGooglePopup"
-        class="menu-back-btn"
-      >
-        OK
-      </button>
+            <h2>Enter Session Code</h2>
 
-    </div>
-  </div>
+            <input
+                id="sessionCodeInput"
+                type="text"
+                placeholder="Enter code..."
+                class="code-input"
+                autocomplete="off"
+            />
 
+            <button
+                id="submitCodeBtn"
+                class="menu-btn"
+                type="button">
+                Join
+            </button>
 
-  <!-- 🔒 MICROSOFT LOCKED POPUP -->
-  <div
-    id="microsoftLockedPopup"
-    class="popup-overlay"
-    style="display:none;"
-  >
+            <button
+                id="closeCodePopup"
+                class="menu-back-btn"
+                type="button">
+                Cancel
+            </button>
 
-    <div class="popup-box">
-
-      <h2>Microsoft Sign-In Unavailable</h2>
-
-      <p>
-        This login option is currently locked.
-        Please use Play or Join with Code.
-      </p>
-
-      <button
-        id="closeMicrosoftPopup"
-        class="menu-back-btn"
-      >
-        OK
-      </button>
+        </div>
 
     </div>
-  </div>
 
 
-  <!-- LOAD FIREBASE -->
-  <script
-    type="module"
-    src="./firebaseConfig.js"
-  ></script>
 
-  <script
-    type="module"
-    src="./login.js"
-  ></script>
+    <!-- =====================================
+         MOVING WEBSITE CREDITS
+         ===================================== -->
 
-  <script
-    type="module"
-    src="./headerUser.js"
-  ></script>
+    <footer class="credits-bar">
 
+        <div class="credits-text">
 
-  <!-- POPUP AND MENU LOGIC -->
-  <script>
+            🎓 Learn With Mr Salim was created by
+            British teacher Mr Salim, with the aim of
+            developing, creating and promoting engaging
+            Computing education and revision resources
+            for students.
 
-    // -----------------------------
-    // JOIN WITH CODE POPUP
-    // -----------------------------
+            &nbsp;&nbsp; ✦ &nbsp;&nbsp;
 
-    const joinBtn =
-      document.getElementById("joinCodeBtn");
+            💻 Computing Department Contributions:
 
-    const joinPopup =
-      document.getElementById("joinCodePopup");
+            &nbsp;
 
-    const closeJoinPopup =
-      document.getElementById("closeCodePopup");
+            <span class="credit-amsi">
+                @AMSI
+            </span>
 
-    const submitCodeBtn =
-      document.getElementById("submitCodeBtn");
+            &nbsp; ✦ &nbsp;
 
+            <span class="credit-lpgs">
+                @LPGS
+            </span>
 
-    joinBtn.onclick = () => {
-      joinPopup.style.display = "flex";
-    };
+            &nbsp; ✦ &nbsp;
 
+            <span class="credit-hlaw">
+                @HLAW
+            </span>
 
-    closeJoinPopup.onclick = () => {
-      joinPopup.style.display = "none";
-    };
+            &nbsp; ✦ &nbsp;
 
+            <span class="credit-sta">
+                @STA
+            </span>
 
-    submitCodeBtn.onclick = () => {
+            &nbsp;&nbsp; ✦ &nbsp;&nbsp;
 
-      const code =
-        document
-          .getElementById("sessionCodeInput")
-          .value
-          .trim();
+            🚀 Making Computing fun, accessible
+            and interactive for every student!
 
-      if (!code) {
-        return alert("Please enter a code");
-      }
+        </div>
 
-      localStorage.setItem(
-        "sessionCode",
-        code
-      );
-
-      window.location.href =
-        "join-session.html";
-    };
+    </footer>
 
 
-    // -----------------------------
-    // GOOGLE LOCKED POPUP
-    // -----------------------------
 
-    const googleBtn =
-      document.getElementById("googleLoginBtn");
+    <!-- =====================================
+         HOMEPAGE JAVASCRIPT
+         ===================================== -->
 
-    const googlePopup =
-      document.getElementById("googleLockedPopup");
+    <script>
 
-    const closeGooglePopup =
-      document.getElementById("closeGooglePopup");
+        // ELEMENTS
 
+        const joinBtn =
+            document.getElementById("joinCodeBtn");
 
-    googleBtn.onclick = () => {
+        const joinPopup =
+            document.getElementById("joinCodePopup");
 
-      if (googleBtn.disabled) {
-        googlePopup.style.display = "flex";
-      }
+        const closeJoinPopup =
+            document.getElementById("closeCodePopup");
 
-    };
+        const submitCodeBtn =
+            document.getElementById("submitCodeBtn");
 
+        const sessionCodeInput =
+            document.getElementById("sessionCodeInput");
 
-    closeGooglePopup.onclick = () => {
-      googlePopup.style.display = "none";
-    };
+        const playBtn =
+            document.getElementById("playBtn");
 
-
-    // -----------------------------
-    // MICROSOFT LOCKED POPUP
-    // -----------------------------
-
-    const microsoftBtn =
-      document.getElementById("microsoftLoginBtn");
-
-    const microsoftPopup =
-      document.getElementById("microsoftLockedPopup");
-
-    const closeMicrosoftPopup =
-      document.getElementById("closeMicrosoftPopup");
+        const youtubeBtn =
+            document.getElementById("youtubeBtn");
 
 
-    microsoftBtn.onclick = () => {
+        // =====================================
+        // OPEN JOIN SESSION POPUP
+        // =====================================
 
-      if (microsoftBtn.disabled) {
-        microsoftPopup.style.display = "flex";
-      }
+        joinBtn.onclick = () => {
 
-    };
+            joinPopup.style.display = "flex";
 
+            sessionCodeInput.focus();
 
-    closeMicrosoftPopup.onclick = () => {
-      microsoftPopup.style.display = "none";
-    };
-
-
-    // -----------------------------
-    // PLAY MODE
-    // -----------------------------
-
-    const playBtn =
-      document.getElementById("playBtn");
+        };
 
 
-    playBtn.onclick = () => {
+        // =====================================
+        // CLOSE JOIN SESSION POPUP
+        // =====================================
 
-      localStorage.clear();
+        closeJoinPopup.onclick = () => {
 
-      localStorage.setItem(
-        "isPlayMode",
-        "true"
-      );
+            joinPopup.style.display = "none";
 
-      localStorage.setItem(
-        "userWelcomeName",
-        "Guest"
-      );
+        };
 
-      window.location.href =
-        "home.html";
-    };
 
-  </script>
+        // =====================================
+        // JOIN SESSION
+        // =====================================
+
+        function joinSession() {
+
+            const code =
+                sessionCodeInput.value.trim();
+
+            if (!code) {
+
+                alert("Please enter a code");
+
+                sessionCodeInput.focus();
+
+                return;
+
+            }
+
+            localStorage.removeItem("isPlayMode");
+
+            localStorage.removeItem("msc_currentUser");
+
+            localStorage.setItem(
+                "sessionCode",
+                code
+            );
+
+            window.location.href =
+                "join-session.html";
+
+        }
+
+
+        submitCodeBtn.onclick = joinSession;
+
+
+        sessionCodeInput.addEventListener(
+            "keydown",
+            (event) => {
+
+                if (event.key === "Enter") {
+                    joinSession();
+                }
+
+            }
+        );
+
+
+        // =====================================
+        // NORMAL PLAY MODE
+        // =====================================
+
+        playBtn.onclick = () => {
+
+            localStorage.clear();
+
+            localStorage.setItem(
+                "isPlayMode",
+                "true"
+            );
+
+            localStorage.setItem(
+                "userWelcomeName",
+                "Guest"
+            );
+
+            window.location.href =
+                "home.html";
+
+        };
+
+
+        // =====================================
+        // YOUTUBE CHANNEL
+        // =====================================
+
+        youtubeBtn.onclick = () => {
+
+            window.open(
+                "https://www.youtube.com/@learnwithmrsalim",
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+        };
+
+    </script>
 
 </body>
 
