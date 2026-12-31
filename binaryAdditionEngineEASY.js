@@ -71,39 +71,57 @@ export function startBinaryAdditionEasyQuiz() {
 }
 
 // ===============================
-// GENERATE QUESTION (4-BIT ONLY)
+// GENERATE QUESTION
+// 4-BIT INPUTS → 5-BIT ANSWERS
 // ===============================
 function generateEasyQuestion() {
 
     lockInput = false;
 
-    // ⭐ Generate two 4-bit numbers (0–15)
+    // Generate two 4-bit numbers (0–15)
     const a = Math.floor(Math.random() * 16);
     const b = Math.floor(Math.random() * 16);
 
+    // Display both numbers as 4-bit binary
     const binA = a.toString(2).padStart(4, "0");
     const binB = b.toString(2).padStart(4, "0");
 
-    // ⭐ Correct 4-bit sum (wrap to 4 bits)
-    const sum = (a + b) & 0xF;
-    correctAnswer = sum.toString(2).padStart(4, "0");
+    // Add normally without removing the carry bit
+    const sum = a + b;
 
+    // Always display the correct answer as 5 bits
+    correctAnswer = sum.toString(2).padStart(5, "0");
+
+    // Display question
     document.getElementById("questionBox").textContent =
         `${binA} + ${binB}`;
 
+    // Include the correct answer
     let answers = [correctAnswer];
 
+    // Generate 11 unique incorrect answers
     while (answers.length < 12) {
-        let wrong = Math.floor(Math.random() * 16)
-            .toString(2)
-            .padStart(4, "0");
 
-        if (!answers.includes(wrong)) answers.push(wrong);
+        // Possible sums range from 0 to 30
+        const wrongNumber = Math.floor(Math.random() * 31);
+
+        // Convert every answer to 5-bit binary
+        const wrong = wrongNumber
+            .toString(2)
+            .padStart(5, "0");
+
+        // Prevent duplicate answers
+        if (!answers.includes(wrong)) {
+            answers.push(wrong);
+        }
     }
 
+    // Shuffle answer positions
     answers.sort(() => Math.random() - 0.5);
 
+    // Update all 12 answer buttons
     const buttons = document.querySelectorAll(".quiz-btn");
+
     buttons.forEach((btn, index) => {
         btn.disabled = false;
         btn.textContent = answers[index];
