@@ -1062,6 +1062,34 @@ body .leaderboard-header h1#leaderboardTitle {
     }
 }
 
+/* =========================================
+   INDEX PAGE BUTTON SIZE FIX
+   ========================================= */
+
+body:has(#playBtn) .button-column {
+    width: 90%;
+    max-width: 720px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 20px;
+}
+
+body:has(#playBtn) .button-column .menu-btn {
+    width: 100% !important;
+    min-height: 52px;
+    margin-bottom: 0;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+    body:has(#playBtn) .button-column {
+        width: 90%;
+    }
+}
+
 /* ============================================================
    RESPONSIVE
    ============================================================ */
