@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leaderboard</title>
@@ -10,7 +10,12 @@
 
 <body>
 
-  <h1 id="leaderboardTitle">Leaderboard</h1>
+  <header class="leaderboard-header">
+    <h1 id="leaderboardTitle">Leaderboard</h1>
+    <p class="leaderboard-identity" id="leaderboardIdentity" aria-live="polite" hidden>
+      YOU ARE: <strong id="leaderboardNickname"></strong>
+    </p>
+  </header>
 
   <div class="leaderboard-container">
 
@@ -179,6 +184,81 @@
     </div>
 
   </div>
+
+
+  <!-- ========================= -->
+  <!-- BACK BUTTON -->
+  <!-- ========================= -->
+
+  <button
+    class="back-btn"
+    onclick="goBackFromLeaderboard()">
+    Back
+  </button>
+
+
+  <!-- ========================= -->
+  <!-- FIREBASE -->
+  <!-- ========================= -->
+
+  <script type="module" src="./firebaseConfig.js"></script>
+  <script type="module" src="./leaderboard.js"></script>
+
+
+  <!-- ========================= -->
+  <!-- SAFE LEADERBOARD NAVIGATION -->
+  <!-- ========================= -->
+
+  <script>
+    function goBackFromLeaderboard() {
+
+      const params = new URLSearchParams(window.location.search);
+
+      const course = params.get("course") || "KS3";
+      const unit = params.get("unit") || "";
+      const topic = params.get("topic") || "";
+
+      // Return to the correct KS3 topic options page
+      if (course === "KS3" && unit && topic) {
+
+        const destination = new URLSearchParams({
+          course: course,
+          unit: unit,
+          topic: topic
+        });
+
+        window.location.href =
+          "ks3-topic-options.html?" + destination.toString();
+
+      } else {
+
+        // Keep original behaviour for other courses
+        window.history.back();
+
+      }
+    }
+  </script>
+
+
+  <!-- Show the nickname stored when this student joined a session. -->
+  <script>
+    (() => {
+      const sessionCode = localStorage.getItem("sessionCode");
+      const nickname = localStorage.getItem("nickname") || localStorage.getItem("userWelcomeName");
+      const identity = document.getElementById("leaderboardIdentity");
+      const nicknameElement = document.getElementById("leaderboardNickname");
+      if (sessionCode && identity && nicknameElement) {
+        nicknameElement.textContent = nickname || "Username unavailable";
+        identity.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>
+
+
+
 
 
   <!-- ========================= -->
