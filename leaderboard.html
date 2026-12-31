@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leaderboard</title>
   <link rel="stylesheet" href="style.css" />
-
- 
 </head>
 
 <body>
   <h1 id="leaderboardTitle">Leaderboard</h1>
 
   <div class="leaderboard-container">
+
     <div class="mode-box" id="theorySection">
       <h2>Theory Mode</h2>
       <div class="section-title">Personal Best Score</div>
@@ -84,12 +83,51 @@
       <div class="section-title">Your School / Session Top 5</div>
       <div id="baEasySchool">Loading...</div>
     </div>
+
   </div>
 
-  <button class="back-btn" onclick="window.history.back()">Back</button>
+  <!-- BACK BUTTON -->
+  <button
+    class="back-btn"
+    onclick="goBackFromLeaderboard()">
+    Back
+  </button>
 
+  <!-- FIREBASE -->
   <script type="module" src="./firebaseConfig.js"></script>
   <script type="module" src="./leaderboard.js"></script>
+
+  <!-- SAFE LEADERBOARD BACK NAVIGATION -->
+  <script>
+    function goBackFromLeaderboard() {
+
+      const params = new URLSearchParams(window.location.search);
+
+      const course = params.get("course") || "KS3";
+      const unit = params.get("unit") || "";
+      const topic = params.get("topic") || "";
+
+      // Return to the correct KS3 topic options page
+      if (course === "KS3" && unit && topic) {
+
+        const destination = new URLSearchParams({
+          course: course,
+          unit: unit,
+          topic: topic
+        });
+
+        window.location.href =
+          "ks3-topic-options.html?" + destination.toString();
+
+      } else {
+
+        // Keep original behaviour for other courses
+        window.history.back();
+
+      }
+    }
+  </script>
+
 </body>
 </html>
 
