@@ -1,5 +1,5 @@
-import { hideAllScreens } from "../navigation.js";
-import { saveBinaryScore } from "../saveBinaryScore.js";
+import { hideAllScreens } from "./navigation.js";
+import { saveBinaryScore } from "./saveBinaryScore.js";
 
 // ===============================
 // DENARY → BINARY (EASY) — 4-BIT ENGINE
@@ -11,6 +11,7 @@ let correctBinary = null;
 let timerInterval = null;
 let lockInput = false;
 
+let correctAnswers = 0;
 let questionsAttempted = 0;
 let accuracy = 0;
 
@@ -60,6 +61,7 @@ export function startDenaryToBinaryEasyQuiz() {
     timeLeft = 60;
     lockInput = false;
 
+    correctAnswers = 0;
     questionsAttempted = 0;
     accuracy = 0;
     updateStatsBar();
@@ -122,6 +124,7 @@ function checkEasyAnswer(selected) {
     questionsAttempted++;
 
     if (isCorrect) {
+        correctAnswers++;
         score += 1;
         flashCorrect();
     } else {
@@ -129,7 +132,7 @@ function checkEasyAnswer(selected) {
         flashWrong();
     }
 
-    accuracy = (score / questionsAttempted) * 100;
+    accuracy = (correctAnswers / questionsAttempted) * 100;
 
     updateStatsBar();
 
@@ -154,7 +157,7 @@ function flashWrong() {
 // ===============================
 // END QUIZ
 // ===============================
-function endEasyQuiz() {
+async function endEasyQuiz() {
 
     clearInterval(timerInterval);
 
@@ -165,7 +168,14 @@ function endEasyQuiz() {
     endAccuracyText.textContent = `Accuracy: ${accuracy.toFixed(0)}%`;
 
     // ⭐ SAVE SCORE FOR LEADERBOARD
-    saveBinaryScore("denary to binary (easy)", "dtb_easy", score, accuracy);
+    if (endPopup) endPopup.style.display = "flex";
+    try {
+        const result = await saveBinaryScore("denary to binary (easy)", "dtb_easy", score, accuracy);
+        console.log("Score save result:", result);
+    } catch (error) {
+        console.error("Score could not be saved:", error);
+        alert("Your score could not be saved. Please check your connection.");
+    }
     
     if (endPopup) endPopup.style.display = "flex";
 }
