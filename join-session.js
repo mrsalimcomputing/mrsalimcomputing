@@ -75,8 +75,8 @@ function generateNickname() {
     "Meerkat","Otter","Beaver","Raccoon","T-Rex",
     "Porcupine","Armadillo","Anteater","Dog","Cat",
     "Wild Boar","Hyena","Unicorn","Horse","Mammoth",
-    "Polar Bear","Grizzly","Dragon","Iguana",
-    "Chameleon","Rabbit","Fox","Duck","Turtle",
+    "Polar Bear","Grizzly Bear","Dragon","Iguana",
+    "Chameleon","Rabbit","Fox","Duck 🦆","Turtle",
     "Anaconda","Rattlesnake","King Cobra","Hornet",
     "Scorpion","Spider","Octopus","Squid","Jellyfish",
     "Dolphin","Whale","Seal","Penguin","Flamingo",
@@ -84,7 +84,7 @@ function generateNickname() {
     "Pelican","Swan","Stork","Vulture","Falcon",
     "Woodpecker","Sword Fish","Lion","Tiger",
     "Jaguar","Snow Leopard","Wolverine","Cheetah","Panther",
-    "Mantis","Grasshopper","Goat"
+    "Mantis","Grasshopper","Goat","Whale"
   ];
 
   const colour = colours[Math.floor(Math.random() * colours.length)];
