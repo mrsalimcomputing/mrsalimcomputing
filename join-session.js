@@ -61,10 +61,9 @@ function generateNickname() {
 
   const colours = [
     "Blue","Red","Green","Yellow","Purple","Orange",
-    "Silver","Crimson","Scarlet","Gold","Bronze",
-    "Emerald","Sapphire","Ruby","Navy","Pink",
-    "Violet","Indigo","Maroon","Peach",
-    "Charcoal","Lavender","Turquoise"
+    "Silver","Gold","Bronze",
+    "Pink","Violet","Indigo","Brown","Peach",
+    "Charcoal","Grey","Turquoise"
   ];
 
   const animals = [
@@ -84,7 +83,8 @@ function generateNickname() {
     "Peacock","Ostrich","Emu","Parrot","Macaw",
     "Pelican","Swan","Stork","Vulture","Falcon",
     "Woodpecker","Sword Fish","Lion","Tiger",
-    "Jaguar","Snow Leopard"
+    "Jaguar","Snow Leopard","Wolverine","Cheetah","Panther",
+    "Mantis","Grasshopper","Goat"
   ];
 
   const colour = colours[Math.floor(Math.random() * colours.length)];
