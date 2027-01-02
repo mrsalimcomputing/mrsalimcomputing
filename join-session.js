@@ -84,7 +84,7 @@ function generateNickname() {
     "Pelican","Swan","Stork","Vulture","Falcon",
     "Woodpecker","Sword Fish","Lion","Tiger",
     "Jaguar","Snow Leopard","Wolverine","Cheetah","Panther",
-    "Mantis","Grasshopper","Goat","Whale","Rhino"
+    "Mantis","Grasshopper","Goat","Whale","Rhino","Owl","Bat"
   ];
 
   const colour = colours[Math.floor(Math.random() * colours.length)];
